@@ -71,7 +71,7 @@ code {
 
 .wrap {
   width: 100%;
-  max-width: 44rem;
+  max-width: 60rem;
   margin: 0 auto;
   padding: 0 1.25rem;
 }
@@ -109,13 +109,13 @@ main {
 
 h1 {
   margin: 0 0 0.5rem;
-  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-size: clamp(1.375rem, 4.5vw, 1.5rem);
   line-height: 1.1;
 }
 
 h2 {
   margin: 2.5rem 0 0.5rem;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   line-height: 1.2;
 }
 
@@ -154,27 +154,6 @@ li + li {
   text-decoration: none;
 }
 
-.shots {
-  display: flex;
-  gap: 1rem;
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.shots li {
-  width: 11rem;
-  margin: 0;
-}
-
-.shots img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-}
-
 .site-footer {
   border-top: 1px solid var(--rule);
   color: var(--muted);
@@ -191,6 +170,7 @@ li + li {
 
 .prose p,
 .prose ul {
+  max-width: 52rem;
   margin: 0.75rem 0;
 }
 
@@ -222,7 +202,7 @@ li + li {
 
 .step h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
 }
 
 .step-n {
@@ -311,6 +291,15 @@ li + li {
   cursor: not-allowed;
 }
 
+.button img {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 0.5rem;
+  border-radius: 5px;
+  vertical-align: -4px;
+}
+
 .button-line {
   border: 1px solid var(--rule);
   background: transparent;
@@ -331,7 +320,7 @@ li + li {
 .deck-title {
   margin: 0;
   color: var(--ink);
-  font-size: 1.15rem;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 

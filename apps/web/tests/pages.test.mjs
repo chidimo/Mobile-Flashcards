@@ -23,6 +23,42 @@ test("the home page names the app, links to Play and to the privacy policy", () 
   );
 });
 
+test("the Google Play link opens in a new tab, safely", () => {
+  const tag = page("index.html").match(
+    /<a[^>]*href="https:\/\/play\.google\.com[^"]*"[^>]*>/,
+  );
+  assert.ok(tag, "the Play link is missing");
+  assert.match(tag[0], /target="_blank"/);
+  assert.match(tag[0], /rel="noopener noreferrer"/);
+});
+
+test("the home page has the support links, opening safely, in neutral words", () => {
+  const html = page("index.html");
+  for (const url of [
+    "https://buymeacoffee.com/chidimo",
+    "https://buymeamalt.com/@chidimo",
+  ]) {
+    const tag = html.match(
+      new RegExp(
+        `<a[^>]*href="${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>`,
+      ),
+    );
+    assert.ok(tag, `${url} is missing`);
+    assert.match(tag[0], /target="_blank"/);
+    assert.match(tag[0], /rel="noopener noreferrer"/);
+  }
+  for (const logo of ["buymeacoffee.png", "buymeamalt.svg"]) {
+    assert.match(
+      html,
+      new RegExp(`<img src="/images/support/${logo}" alt=""`),
+      `${logo} is missing`,
+    );
+  }
+  assert.match(html, /id="support"/);
+  assert.match(html, /href="\/#support"/, "the footer links to the section");
+  assert.doesNotMatch(html, /donat/i, "the page says support, not donate");
+});
+
 test("the privacy policy covers sync, deleting data and Google's Limited Use statement", () => {
   const html = page("privacy.html");
   assert.match(html, /<title>Mobile Flashcards Privacy Policy<\/title>/);
@@ -79,6 +115,20 @@ test("the CSP for /make allows exactly what Google sign-in and Drive need", () =
   assert.match(csp, /connect-src [^;]*https:\/\/www\.googleapis\.com/);
   assert.match(csp, /frame-src https:\/\/accounts\.google\.com/);
   assert.match(csp, /frame-ancestors 'none'/);
+});
+
+test("the home page has no screenshots section", () => {
+  const html = page("index.html");
+  assert.doesNotMatch(html, /Screenshots/);
+  assert.doesNotMatch(html, /images\/flashcards\/(light|dark)/);
+});
+
+test("no page has a 'Back to' link: the header logo already goes home", () => {
+  for (const name of ["index.html", "privacy.html", "make.html"]) {
+    const html = page(name);
+    assert.doesNotMatch(html, /Back to/, `${name} still has a Back to link`);
+    assert.match(html, /class="brand" href="\/"/);
+  }
 });
 
 test("there is a 404 page, a sitemap and a robots file", () => {

@@ -1,18 +1,16 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { googleClientId } from "../lib/flashcards/config";
-import { pagePrompt } from "../lib/flashcards/prompts";
+import { pagePrompt } from "@flashcards/shared";
 ---
 
 <Layout
   title="Make a Mobile Flashcards deck from a page you read"
-  description="Turn something you read into a Mobile Flashcards deck with any AI chat, then send it to your phone through your own Google Drive."
->
+  description="Turn something you read into a Mobile Flashcards deck with any AI chat, then send it to your phone through your own Google Drive.">
   <h1>Make a deck from what you read</h1>
   <p class="lead">
     Copy a prompt, paste it into your AI chat with the page, then paste the
-    deck it gives you back here. Everything is checked in your browser. Back to
-    <a href="/">Mobile Flashcards</a>.
+    deck it gives you back here. Everything is checked in your browser.
   </p>
 
   <section class="step">

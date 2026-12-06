@@ -13,10 +13,19 @@ const features = [
   "Optional sync across devices through your own Google Drive, Dropbox or OneDrive.",
 ];
 
-const shots = [
-  { src: "/images/flashcards/light/01-home.jpg", alt: "Deck list (light theme)" },
-  { src: "/images/flashcards/dark/08-quiz-question.jpg", alt: "A quiz question (dark theme)" },
+const supportLinks = [
+  {
+    label: "Buy me a coffee",
+    href: "https://buymeacoffee.com/chidimo",
+    logo: "/images/support/buymeacoffee.png",
+  },
+  {
+    label: "Buy me a malt",
+    href: "https://buymeamalt.com/@chidimo",
+    logo: "/images/support/buymeamalt.svg",
+  },
 ];
+
 ---
 
 <Layout
@@ -27,7 +36,12 @@ const shots = [
   <p class="lead">Build flashcard decks, quiz yourself, and track your scores.</p>
 
   <p>
-    <a class="badge" href={playUrl} rel="noopener noreferrer">
+    <a
+      class="badge"
+      href={playUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       <img
         src="/google-play-badge.png"
         alt="Get Mobile Flashcards on Google Play"
@@ -42,6 +56,27 @@ const shots = [
     {features.map((feature) => <li>{feature}</li>)}
   </ul>
 
+  <h2 id="support">Support my work</h2>
+  <p class="muted">
+    If Mobile Flashcards is useful to you, you can buy me a coffee or a malt.
+    It's entirely optional, and nothing in the app is locked behind it.
+  </p>
+  <p class="actions">
+    {
+      supportLinks.map((link) => (
+        <a
+          class="button button-line"
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src={link.logo} alt="" width="20" height="20" />
+          {link.label}
+        </a>
+      ))
+    }
+  </p>
+
   <h2>Make a deck from what you read</h2>
   <p class="muted">
     Copy a ready-made prompt, paste it into your AI chat with the page you just
@@ -49,17 +84,6 @@ const shots = [
     Drive.
   </p>
   <a class="button" href="/make">Make a deck from a page you read</a>
-
-  <h2>Screenshots</h2>
-  <ul class="shots">
-    {
-      shots.map((shot) => (
-        <li>
-          <img src={shot.src} alt={shot.alt} width="540" height="1200" loading="lazy" />
-        </li>
-      ))
-    }
-  </ul>
 
   <h2>Your data</h2>
   <p class="muted">

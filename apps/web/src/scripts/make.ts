@@ -11,7 +11,7 @@ import {
   isSignedIn,
   sendDeck,
 } from "../lib/flashcards/drive";
-import { conversationPrompt, pagePrompt } from "../lib/flashcards/prompts";
+import { conversationPrompt, pagePrompt } from "@flashcards/shared";
 
 const prompts = { page: pagePrompt, chat: conversationPrompt } as const;
 type PromptId = keyof typeof prompts;

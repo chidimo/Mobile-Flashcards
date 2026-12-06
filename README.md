@@ -4,7 +4,8 @@
 
 ```
 apps/mobile   the Expo app (own package.json, yarn.lock, eas.json)
-apps/web      the website: home page and privacy policy (Astro, static)
+apps/web      the website: home page, deck maker and privacy policy (Astro, static)
+packages/shared   code both use (the AI prompts); imported by alias, nothing to install
 docs          plans and handoff notes
 examples      sample decks
 store-screenshots   Play Store images

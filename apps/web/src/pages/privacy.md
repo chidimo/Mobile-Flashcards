@@ -6,7 +6,7 @@ description: "Privacy policy for the Mobile Flashcards app: what stays on your d
 
 # Privacy Policy
 
-Effective 6 December 2026. Last updated 6 December 2026. Back to [Mobile Flashcards](/).
+Effective 6 December 2026. Last updated 6 December 2026.
 
 ## Who we are
 
