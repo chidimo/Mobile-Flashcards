@@ -8,7 +8,10 @@ import { Card } from "../ui/card";
 import { PageTitle } from "../ui/page-title";
 import { Screen } from "../ui/screen";
 import { ToggleRow } from "../ui/toggle-row";
+import { ExportDecks } from "./export-decks";
+import { ImportDecks } from "./import-decks";
 import { DeveloperLink } from "./developer-link";
+import { SyncSection } from "./sync-section";
 
 const updateDescription = (status: string, version: string) => {
   if (status === "checking") return "Checking…";
@@ -93,6 +96,13 @@ export const SettingsScreen = () => {
           description={updateDescription(status, installedVersion)}
           onPress={() => void checkNow()}
         />
+      </Card>
+
+      <SyncSection />
+
+      <Card className="gap-1 p-2">
+        <ExportDecks />
+        <ImportDecks />
       </Card>
 
       <DeveloperLink />

@@ -2451,6 +2451,11 @@
   dependencies:
     merge-options "^3.0.4"
 
+"@react-native-google-signin/google-signin@^16.1.5":
+  version "16.2.0"
+  resolved "https://registry.yarnpkg.com/@react-native-google-signin/google-signin/-/google-signin-16.2.0.tgz#c5cd21ba43ff2cf89270eacb89d4f0d889d5812e"
+  integrity sha512-Rbc7kpvF79hPmRy2C4KLV3BapqXStNxcLKckJv2JWgWqE1CuhNByQTSxT2ixWMZTF25IXcBBwptcRdRvmJSdtg==
+
 "@react-native-masked-view/masked-view@^0.3.2":
   version "0.3.2"
   resolved "https://registry.yarnpkg.com/@react-native-masked-view/masked-view/-/masked-view-0.3.2.tgz#7064533a573e3539ec912f59c1f457371bf49dd9"
@@ -2472,7 +2477,7 @@
   dependencies:
     "@react-native-vector-icons/common" "^13.0.4"
 
-"@react-native-vector-icons/material-design-icons@^13.0.0":
+"@react-native-vector-icons/material-design-icons@^13.0.0", "@react-native-vector-icons/material-design-icons@^13.1.5":
   version "13.1.5"
   resolved "https://registry.yarnpkg.com/@react-native-vector-icons/material-design-icons/-/material-design-icons-13.1.5.tgz#f50821c8032c0698b1b8b546482165d9435a93e7"
   integrity sha512-RuGQMy3/A+u+AOrP7uW/n1heGoOYdfreLJ9lKdxtbsyZHQ0QZBJVk9zqErCtQBglOjMPbnKZXjUdc0FI53lYgA==
@@ -4779,6 +4784,11 @@ expo-router@~58.0.30:
     server-only "^0.0.1"
     sf-symbols-typescript "^2.1.0"
     standard-navigation "^0.0.5"
+
+expo-secure-store@~58.0.3:
+  version "58.0.3"
+  resolved "https://registry.yarnpkg.com/expo-secure-store/-/expo-secure-store-58.0.3.tgz#db03d96b6aa185c9775034bbd84cbf07d72b3deb"
+  integrity sha512-RpubZfqJREEcwKbx3HFoWbtDd31t+yESMj7Ei5/mGQp5vViwUBzL4nUCZRLFyt+O690mT8We7dDtIUZeIk6LbQ==
 
 expo-server@^58.0.6:
   version "58.0.6"

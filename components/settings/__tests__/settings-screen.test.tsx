@@ -7,6 +7,15 @@ import { ThemeProvider } from "@/context/theme-context";
 import { UpdateProvider } from "@/context/update-context";
 import { SettingsScreen } from "../settings-screen";
 
+jest.mock("@/components/settings/sync-section", () => ({
+  SyncSection: () => null,
+}));
+jest.mock("@/components/settings/export-decks", () => ({
+  ExportDecks: () => null,
+}));
+jest.mock("@/components/settings/import-decks", () => ({
+  ImportDecks: () => null,
+}));
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );

@@ -8,6 +8,7 @@ import { View } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { FlashProvider } from "@/context/app-context";
+import { SyncProvider } from "@/context/sync-context";
 import { NotifierWrapper } from "react-native-notifier";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useAppTheme } from "@/hooks/use-app-theme";
@@ -15,6 +16,7 @@ import { ThemeProvider, usePalette } from "@/context/theme-context";
 import { UpdateProvider } from "@/context/update-context";
 import { AppDrawer } from "@/components/app-drawer";
 import { MenuButton } from "@/components/menu-button";
+import { SyncIndicator } from "@/components/sync-indicator";
 import { UpdatePrompt } from "@/components/update-prompt";
 import { paletteVars } from "@/utils/palette-vars";
 
@@ -44,6 +46,7 @@ const AppShell = () => {
             sceneStyle: { backgroundColor: background },
             headerStyle: { backgroundColor: background },
             headerLeft: () => <MenuButton />,
+            headerRight: () => <SyncIndicator />,
           }}
         >
           <Drawer.Screen
@@ -83,9 +86,11 @@ export default function RootLayout() {
         <NotifierWrapper>
           <ThemeProvider>
             <FlashProvider>
-              <UpdateProvider>
-                <AppShell />
-              </UpdateProvider>
+              <SyncProvider>
+                <UpdateProvider>
+                  <AppShell />
+                </UpdateProvider>
+              </SyncProvider>
             </FlashProvider>
           </ThemeProvider>
         </NotifierWrapper>
