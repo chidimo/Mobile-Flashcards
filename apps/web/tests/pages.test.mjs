@@ -101,6 +101,14 @@ test("the CSP for /make allows exactly what Google sign-in and Drive need", () =
   assert.match(csp, /frame-ancestors 'none'/);
 });
 
+test("no page has a 'Back to' link: the header logo already goes home", () => {
+  for (const name of ["index.html", "privacy.html", "make.html"]) {
+    const html = page(name);
+    assert.doesNotMatch(html, /Back to/, `${name} still has a Back to link`);
+    assert.match(html, /class="brand" href="\/"/);
+  }
+});
+
 test("there is a 404 page, a sitemap and a robots file", () => {
   assert.match(page("404.html"), /Page not found/);
   assert.match(page("sitemap.xml"), /flashcards\.chidiorji\.com\/privacy/);

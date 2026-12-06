@@ -71,7 +71,7 @@ code {
 
 .wrap {
   width: 100%;
-  max-width: 44rem;
+  max-width: 60rem;
   margin: 0 auto;
   padding: 0 1.25rem;
 }
@@ -191,6 +191,7 @@ li + li {
 
 .prose p,
 .prose ul {
+  max-width: 52rem;
   margin: 0.75rem 0;
 }
 
