@@ -1,4 +1,4 @@
-import { dropboxService, oneDriveService } from "../definitions";
+import { driveService, dropboxService, oneDriveService } from "../definitions";
 
 jest.mock("expo-linking", () => ({
   createURL: (path: string) => `myapp://${path}`,
@@ -15,6 +15,8 @@ describe("service definitions", () => {
     expect(dropboxService("").isConfigured()).toBe(false);
     expect(dropboxService("key").isConfigured()).toBe(true);
     expect(oneDriveService("id").isConfigured()).toBe(true);
+    expect(driveService(undefined, "ios").isConfigured()).toBe(false);
+    expect(driveService("web", undefined).isConfigured()).toBe(true);
   });
 
   it("name themselves for the UI", () => {

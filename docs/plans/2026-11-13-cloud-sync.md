@@ -2,7 +2,7 @@
 
 Created: 2026-11-13
 
-Status: In progress, built as stacked PRs (see Progress). Dropbox and OneDrive sign-in are built but untested against the live services; Drive sign-in is not built.
+Status: Built as stacked PRs (see Progress). Dropbox, OneDrive and Drive sign-in are built but untested against the live services.
 
 Goal: decks follow a person across devices through storage they already own. Text only, no server of ours. On open, decks are loaded from the connected storage, and edits flow back (two-way).
 
@@ -130,7 +130,7 @@ Change detection uses revisions and hashes, not clocks, so clock skew can't caus
 | 6 Settings section                                                             | #95                        | done; hidden until a service is configured  |
 | 7 OAuth (PKCE) sign-in, secure token storage, Dropbox and OneDrive definitions | next PR                    | done against mocks; Drive sign-in not built |
 
-Not built yet: Drive sign-in, "Delete my synced data", purging old tombstones, the web build's sign-in, privacy policy and Data safety updates.
+Not built yet: "Delete my synced data", purging old tombstones, the web build's sign-in, privacy policy and Data safety updates.
 
 ## Owner setup for what is built
 
@@ -139,3 +139,15 @@ Not built yet: Drive sign-in, "Delete my synced data", purging old tombstones, t
 - **Redirect URI:** `myapp://oauth`. `myapp` is the template default in `app.json` (`scheme`); changing it to a real name before the first public release is cleaner, and the redirect URI registered with each service must match.
 - Builds without a key hide that service in Settings.
 - Tokens live in the device keychain/keystore (`expo-secure-store`, a new native module: needs a new native build).
+
+### Owner setup for Drive
+
+Use a Google Cloud project of its own (not olamma's), so the consent screen says "Mobile Flashcards".
+
+1. Enable the Google Drive API. OAuth consent screen: app name, logo, support email, privacy policy URL, add the `drive.appdata` scope (not sensitive, so no security review is expected), and publish to **In production** (in Testing, tokens expire after 7 days).
+2. OAuth clients:
+   - **Web**: its ID is `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`. Setting it is what switches Drive on.
+   - **Android** for `com.chidimo.mobileflashcards` with the **EAS build key** SHA-1 (preview and sideloaded builds), and a second one with the **Play app signing key** SHA-1 (store installs). Without the second, sign-in fails on store installs only.
+   - **iOS** for `com.chidimo.mobileflashcards`: its ID is `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. `app.config.js` turns it into the reversed URL scheme the iOS plugin needs; with it unset the plugin is left out.
+3. Put the IDs in `.env` for local builds and in `eas.json` env for EAS builds. This adds a native module, so it needs a new native build.
+4. Drive does not work on the web build (the Google module is native only); the web plan covers that separately.
