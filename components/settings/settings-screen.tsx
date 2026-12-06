@@ -8,7 +8,8 @@ import { Card } from "../ui/card";
 import { PageTitle } from "../ui/page-title";
 import { Screen } from "../ui/screen";
 import { ToggleRow } from "../ui/toggle-row";
-import { BackupSection } from "./backup-section";
+import { ExportDecks } from "./export-decks";
+import { ImportDecks } from "./import-decks";
 import { DeveloperLink } from "./developer-link";
 import { SyncSection } from "./sync-section";
 
@@ -99,7 +100,10 @@ export const SettingsScreen = () => {
 
       <SyncSection />
 
-      <BackupSection />
+      <Card className="gap-1 p-2">
+        <ExportDecks />
+        <ImportDecks />
+      </Card>
 
       <DeveloperLink />
     </Screen>
