@@ -1,7 +1,7 @@
 import { Share } from "react-native";
 import { act, create } from "react-test-renderer";
 
-import { deckPrompt } from "@/lib/ai-prompt";
+import { conversationPrompt } from "@flashcards/shared";
 import { DeckFromClipboard } from "../deck-from-clipboard";
 
 const mockImportDeck = jest.fn();
@@ -170,7 +170,7 @@ describe("ImportDeck", () => {
 
     await act(async () => button("Copy AI prompt").props.onPress());
 
-    expect(mockCopy).toHaveBeenCalledWith(deckPrompt);
+    expect(mockCopy).toHaveBeenCalledWith(conversationPrompt);
     expect(mockNotify).toHaveBeenCalledWith(
       "Prompt copied",
       expect.stringContaining("Paste"),
@@ -197,7 +197,7 @@ describe("ImportDeck", () => {
       "Couldn't copy",
       expect.stringContaining("share sheet"),
     );
-    expect(mockShare).toHaveBeenCalledWith({ message: deckPrompt });
+    expect(mockShare).toHaveBeenCalledWith({ message: conversationPrompt });
   });
 
   it("does not open the share sheet when the copy worked", async () => {

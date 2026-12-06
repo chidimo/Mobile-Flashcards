@@ -46,7 +46,14 @@
     ],
     "setupFiles": [
       "./jest.setup.js"
-    ]
+    ],
+    "roots": [
+      "<rootDir>",
+      "<rootDir>/../../packages/shared"
+    ],
+    "moduleNameMapper": {
+      "^@flashcards/shared$": "<rootDir>/../../packages/shared/src/index.ts"
+    }
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",

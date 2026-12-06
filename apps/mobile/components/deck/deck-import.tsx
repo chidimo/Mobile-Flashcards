@@ -7,7 +7,7 @@ import * as Crypto from "expo-crypto";
 import { useFlash } from "@/context/app-context";
 import { Question, TCreateDeck } from "@/types/generic";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { deckPrompt } from "@/lib/ai-prompt";
+import { conversationPrompt } from "@flashcards/shared";
 import { parseDeckFile } from "@/lib/deck-file";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { markdownToPlain } from "@/utils/markdown-plain";
@@ -57,14 +57,14 @@ export const DeckImport = (props: DeckImportProps) => {
   });
 
   const copyPrompt = async () => {
-    const copied = await copyToClipboard(deckPrompt).catch(() => false);
+    const copied = await copyToClipboard(conversationPrompt).catch(() => false);
     if (copied) {
       showNotification("Prompt copied", "Paste it into your AI chat.");
       return;
     }
     // The clipboard didn't take it: the share sheet has its own Copy.
     showNotification("Couldn't copy", "Choose Copy in the share sheet.");
-    await Share.share({ message: deckPrompt }).catch(() => undefined);
+    await Share.share({ message: conversationPrompt }).catch(() => undefined);
   };
 
   const load = async () => {
