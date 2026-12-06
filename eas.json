@@ -13,6 +13,10 @@
       },
       "ios": {
         "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "822989325095-1teivd2c8aq03kae2n3f5hmk8esh098t.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "822989325095-3hbmdradmui4of2lh9i0c8crape7u3id.apps.googleusercontent.com"
       }
     },
     "preview": {
@@ -21,6 +25,10 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "822989325095-1teivd2c8aq03kae2n3f5hmk8esh098t.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "822989325095-3hbmdradmui4of2lh9i0c8crape7u3id.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -31,7 +39,11 @@
       "android": {
         "buildType": "app-bundle"
       },
-      "prebuildCommand": "npx expo prebuild --clean"
+      "prebuildCommand": "npx expo prebuild --clean",
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "822989325095-364hsoglofv3ksf6qm3inl0ksb4mjm5i.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "822989325095-3hbmdradmui4of2lh9i0c8crape7u3id.apps.googleusercontent.com"
+      }
     }
   },
   "submit": {
