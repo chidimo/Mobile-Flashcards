@@ -21,6 +21,8 @@
       "entry": ["tests/*.test.mjs"],
       "ignore": ["src/layouts/Prose.astro"]
     },
-    "packages/shared": {}
+    "packages/shared": {
+      "entry": ["tests/*.test.mjs"]
+    }
   }
 }

@@ -1,5 +1,9 @@
-import { buildDeckFile, deckFileName, keepExistingState } from "./deck";
-import type { Deck } from "./deck";
+import {
+  buildDeckFile,
+  deckFileName,
+  keepExistingState,
+  type Deck,
+} from "@flashcards/shared";
 
 // Writes a deck into the Mobile Flashcards app's hidden Google Drive folder
 // (appDataFolder). Browser only; the access token lives in memory.

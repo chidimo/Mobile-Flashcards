@@ -1,17 +1,18 @@
 import { googleClientId } from "../lib/flashcards/config";
 import {
-  downloadName,
-  parseDeck,
-  toImportJson,
-  type ParseResult,
-} from "../lib/flashcards/deck";
-import {
   disconnect,
   DriveError,
   isSignedIn,
   sendDeck,
 } from "../lib/flashcards/drive";
-import { conversationPrompt, pagePrompt } from "@flashcards/shared";
+import {
+  conversationPrompt,
+  downloadName,
+  pagePrompt,
+  parseDeck,
+  toImportJson,
+  type ParseResult,
+} from "@flashcards/shared";
 
 const prompts = { page: pagePrompt, chat: conversationPrompt } as const;
 type PromptId = keyof typeof prompts;
