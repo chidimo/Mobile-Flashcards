@@ -1,10 +1,6 @@
 import { showNotification } from "@/components/notifier";
 import { flashCardKey } from "@/constants";
-import {
-  // clearAll,
-  readFromStorage,
-  setItemToStorage,
-} from "@/lib/work-with-storage";
+import { readFromStorage, setItemToStorage } from "@/lib/work-with-storage";
 import { orderDecks } from "@/lib/deck-order";
 import { applyChangesToStore, StoreChanges } from "@/lib/sync/store-adapter";
 import { BackupDeck, mergeBackup } from "@/lib/backup-file";
@@ -99,6 +95,10 @@ export function FlashProvider({ children }: Readonly<Props>) {
 
   const [isLoaded, setIsLoaded] = useState(false);
 
+  const handleSetItemToStorage = (value: StoreValue) => {
+    void setItemToStorage(value, flashCardKey);
+  };
+
   useEffect(() => {
     void readFromStorage<StoreValue>(flashCardKey).then((data) => {
       if (data) setState(migrateStore(data));
@@ -120,7 +120,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
         },
       },
     };
-    setItemToStorage(updated, flashCardKey);
+    handleSetItemToStorage(updated);
     setState(updated);
   };
 
@@ -136,7 +136,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
       importBackup(decks: BackupDeck[]) {
         const { next, added, skipped } = mergeBackup(state, decks, new Date());
         if (added > 0) {
-          setItemToStorage(next, flashCardKey);
+          handleSetItemToStorage(next);
           setState(next);
         }
         return { added, skipped };
@@ -146,7 +146,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
       applySyncChanges(changes: StoreChanges) {
         const next = applyChangesToStore(stateRef.current, changes);
         stateRef.current = next;
-        setItemToStorage(next, flashCardKey);
+        handleSetItemToStorage(next);
         setState(next);
       },
       archiveDeck(deckId: string) {
@@ -167,12 +167,12 @@ export function FlashProvider({ children }: Readonly<Props>) {
         delete updated.flashcards[deckId];
         updated.deckOrder = state.deckOrder?.filter((id) => id !== deckId);
         updated.deletedDecks = addTombstone(state.deletedDecks, deckId, now());
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
       },
       reorderDecks(deckIds: string[]) {
         const updated = { ...state, deckOrder: deckIds };
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
       },
       deleteCard(deckId: string, qId: string) {
@@ -193,7 +193,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
             },
           },
         };
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
       },
       getDeckById(id: string) {
@@ -230,7 +230,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
             },
           },
         };
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
       },
       updateCard(
@@ -258,7 +258,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
           },
         };
 
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
       },
       saveMyScore(
@@ -267,9 +267,9 @@ export function FlashProvider({ children }: Readonly<Props>) {
         numberOfQuestions: number,
       ) {
         let updated = state;
-        if (state.myScores === null) {
-          state.myScores = {};
-        }
+
+        state.myScores ??= {};
+
         updated = {
           ...state,
           flashcards: touchDeck(state.flashcards, deckId),
@@ -285,7 +285,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
             ],
           },
         };
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
         showNotification("Success", "Score saved successfully!");
       },
@@ -303,7 +303,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
             },
           },
         };
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
       },
       addDeck(name: string, passMark: number) {
@@ -331,7 +331,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
             },
           },
         };
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
         showNotification("Success", "Deck added successfully!");
         router.push(`/${id}`);
@@ -363,7 +363,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
             },
           },
         };
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
       },
       resetScore(deckId: string) {
@@ -376,7 +376,7 @@ export function FlashProvider({ children }: Readonly<Props>) {
             [deckId]: [],
           },
         };
-        setItemToStorage(updated, flashCardKey);
+        handleSetItemToStorage(updated);
         setState(updated);
         showNotification("Success", "Scoreboard reset successfully!");
       },
