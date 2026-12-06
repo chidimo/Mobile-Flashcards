@@ -4,7 +4,8 @@
     "strict": true,
     "types": ["jest", "node"],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@flashcards/shared": ["../../packages/shared/src/index.ts"]
     }
   },
   "include": [
