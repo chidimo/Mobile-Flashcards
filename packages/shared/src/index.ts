@@ -9,3 +9,4 @@ export {
   toImportJson,
 } from "./deck";
 export type { Deck, DeckFile, ParseResult } from "./deck";
+export { deckLink, readDeckFromHash } from "./deck-link";
