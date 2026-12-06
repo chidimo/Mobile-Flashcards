@@ -38,6 +38,13 @@ test("the home page has the support links, opening safely, in neutral words", ()
     assert.match(tag[0], /target="_blank"/);
     assert.match(tag[0], /rel="noopener noreferrer"/);
   }
+  for (const logo of ["buymeacoffee.png", "buymeamalt.svg"]) {
+    assert.match(
+      html,
+      new RegExp(`<img src="/images/support/${logo}" alt=""`),
+      `${logo} is missing`,
+    );
+  }
   assert.match(html, /id="support"/);
   assert.match(html, /href="\/#support"/, "the footer links to the section");
   assert.doesNotMatch(html, /donat/i, "the page says support, not donate");
@@ -99,6 +106,12 @@ test("the CSP for /make allows exactly what Google sign-in and Drive need", () =
   assert.match(csp, /connect-src [^;]*https:\/\/www\.googleapis\.com/);
   assert.match(csp, /frame-src https:\/\/accounts\.google\.com/);
   assert.match(csp, /frame-ancestors 'none'/);
+});
+
+test("the home page has no screenshots section", () => {
+  const html = page("index.html");
+  assert.doesNotMatch(html, /Screenshots/);
+  assert.doesNotMatch(html, /images\/flashcards\/(light|dark)/);
 });
 
 test("no page has a 'Back to' link: the header logo already goes home", () => {

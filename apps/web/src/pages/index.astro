@@ -14,14 +14,18 @@ const features = [
 ];
 
 const supportLinks = [
-  { label: "Buy me a coffee", href: "https://buymeacoffee.com/chidimo" },
-  { label: "Buy me a malt", href: "https://buymeamalt.com/@chidimo" },
+  {
+    label: "Buy me a coffee",
+    href: "https://buymeacoffee.com/chidimo",
+    logo: "/images/support/buymeacoffee.png",
+  },
+  {
+    label: "Buy me a malt",
+    href: "https://buymeamalt.com/@chidimo",
+    logo: "/images/support/buymeamalt.svg",
+  },
 ];
 
-const shots = [
-  { src: "/images/flashcards/light/01-home.jpg", alt: "Deck list (light theme)" },
-  { src: "/images/flashcards/dark/08-quiz-question.jpg", alt: "A quiz question (dark theme)" },
-];
 ---
 
 <Layout
@@ -61,6 +65,7 @@ const shots = [
           target="_blank"
           rel="noopener noreferrer"
         >
+          <img src={link.logo} alt="" width="20" height="20" />
           {link.label}
         </a>
       ))
@@ -74,17 +79,6 @@ const shots = [
     Drive.
   </p>
   <a class="button" href="/make">Make a deck from a page you read</a>
-
-  <h2>Screenshots</h2>
-  <ul class="shots">
-    {
-      shots.map((shot) => (
-        <li>
-          <img src={shot.src} alt={shot.alt} width="540" height="1200" loading="lazy" />
-        </li>
-      ))
-    }
-  </ul>
 
   <h2>Your data</h2>
   <p class="muted">
