@@ -2,5 +2,8 @@
   "name": "@flashcards/shared",
   "version": "1.0.0",
   "private": true,
-  "main": "src/index.ts"
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  }
 }
