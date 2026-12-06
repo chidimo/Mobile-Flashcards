@@ -4,7 +4,9 @@ import { useAppTheme } from "@/hooks/use-app-theme";
 import { cn } from "@/utils/cn";
 
 type Props = {
-  icon: React.ComponentProps<typeof Feather>["name"];
+  icon?: React.ComponentProps<typeof Feather>["name"];
+  /** Replaces the icon, for a brand logo. */
+  leading?: React.ReactNode;
   label: string;
   description?: string;
   onPress: () => void;
@@ -14,6 +16,7 @@ type Props = {
 /** A tappable row for a list of actions, styled like olamma's drawer items. */
 export const ActionRow = ({
   icon,
+  leading,
   label,
   description,
   onPress,
@@ -35,7 +38,14 @@ export const ActionRow = ({
             : "bg-primary-100 dark:bg-ink-700",
         )}
       >
-        <Feather name={icon} size={20} color={destructive ? danger : primary} />
+        {leading ??
+          (icon ? (
+            <Feather
+              name={icon}
+              size={20}
+              color={destructive ? danger : primary}
+            />
+          ) : null)}
       </View>
       <View className="flex-1">
         <Text

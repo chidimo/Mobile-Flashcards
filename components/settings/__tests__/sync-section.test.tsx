@@ -11,6 +11,7 @@ const mockSyncNow = jest.fn();
 let mockSync: Record<string, unknown> = {};
 
 jest.mock("@react-native-vector-icons/feather", () => () => null);
+jest.mock("@react-native-vector-icons/material-design-icons", () => () => null);
 jest.mock("@/context/sync-context", () => ({
   useSync: () => ({
     connect: mockConnect,
