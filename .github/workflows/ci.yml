@@ -18,21 +18,27 @@ jobs:
         with:
           node-version: "22"
           cache: "yarn"
+          cache-dependency-path: |
+            yarn.lock
+            apps/mobile/yarn.lock
 
-      - name: Install dependencies
+      - name: Install root tools (prettier, knip)
         run: yarn install --frozen-lockfile
+
+      - name: Install mobile dependencies
+        run: yarn --cwd apps/mobile install --frozen-lockfile
 
       - name: Check formatting (prettier)
         run: yarn format:check
 
       - name: Typecheck
-        run: yarn typecheck
+        run: yarn mobile:typecheck
 
       - name: Lint
-        run: yarn lint
+        run: yarn mobile:lint
 
       - name: Unused code and dependencies (knip)
         run: yarn knip
 
       - name: Test
-        run: yarn test:ci
+        run: yarn mobile:test:ci
