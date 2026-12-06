@@ -16,6 +16,7 @@ import { ThemeProvider, usePalette } from "@/context/theme-context";
 import { UpdateProvider } from "@/context/update-context";
 import { AppDrawer } from "@/components/app-drawer";
 import { MenuButton } from "@/components/menu-button";
+import { SyncIndicator } from "@/components/sync-indicator";
 import { UpdatePrompt } from "@/components/update-prompt";
 import { paletteVars } from "@/utils/palette-vars";
 
@@ -45,6 +46,7 @@ const AppShell = () => {
             sceneStyle: { backgroundColor: background },
             headerStyle: { backgroundColor: background },
             headerLeft: () => <MenuButton />,
+            headerRight: () => <SyncIndicator />,
           }}
         >
           <Drawer.Screen

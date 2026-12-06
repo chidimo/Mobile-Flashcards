@@ -172,6 +172,50 @@ describe("SyncProvider", () => {
     expect(await AsyncStorage.getItem(syncProviderKey)).toBeNull();
     expect(await AsyncStorage.getItem(syncRecordsKey)).toBeNull();
   });
+
+  it("deletes the synced copies, disconnects and keeps the local decks", async () => {
+    const cloud = new FakeProvider();
+    const h = await setup(cloud);
+    await act(async () => h().sync.connect("fake"));
+    expect(cloud.files.size).toBe(1);
+
+    await act(async () => h().sync.deleteSyncedData());
+
+    expect(cloud.files.size).toBe(0);
+    expect(h().sync.status).toBe("off");
+    expect(h().sync.connectedId).toBeNull();
+    expect(h().flash.deckOfCards).toHaveLength(1);
+    expect(await AsyncStorage.getItem(syncProviderKey)).toBeNull();
+  });
+
+  it("keeps syncing when the cloud copies couldn't be deleted", async () => {
+    const cloud = new FakeProvider();
+    const h = await setup(cloud);
+    await act(async () => h().sync.connect("fake"));
+    cloud.remove = async () => {
+      throw new Error("Offline");
+    };
+
+    await expect(
+      act(async () => {
+        await h().sync.deleteSyncedData();
+      }),
+    ).rejects.toThrow("Offline");
+
+    expect(h().sync.connectedId).toBe("fake");
+    await act(async () => h().sync.syncNow());
+    expect(h().sync.status).toBe("idle");
+  });
+
+  it("can't delete before a service is connected", async () => {
+    const h = await setup(new FakeProvider());
+
+    await expect(
+      act(async () => {
+        await h().sync.deleteSyncedData();
+      }),
+    ).rejects.toThrow("Connect");
+  });
 });
 
 async function setupWithSavedProvider(

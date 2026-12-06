@@ -27,9 +27,11 @@ export const SyncSection = () => {
     error,
     connect,
     disconnect,
+    deleteSyncedData,
     syncNow,
   } = useSync();
-  const confirm = useOnOffSwitch();
+  const confirmDisconnect = useOnOffSwitch();
+  const confirmDelete = useOnOffSwitch();
   const available = providers.filter((p) => p.isConfigured());
   const connected = providers.find((p) => p.id === connectedId);
   if (available.length === 0 && !connected) return null;
@@ -39,6 +41,14 @@ export const SyncSection = () => {
       await connect(id);
     } catch (e: any) {
       Alert.alert("Couldn't connect", e.message);
+    }
+  };
+
+  const removeSyncedData = async () => {
+    try {
+      await deleteSyncedData();
+    } catch (e: any) {
+      Alert.alert("Couldn't delete synced data", e.message);
     }
   };
 
@@ -60,7 +70,14 @@ export const SyncSection = () => {
               icon="log-out"
               label={`Disconnect ${connected.label}`}
               description="Stop syncing. Decks on this device stay"
-              onPress={confirm.setOn}
+              onPress={confirmDisconnect.setOn}
+            />
+            <ActionRow
+              icon="trash-2"
+              label="Delete synced data"
+              description={`Remove the copies from ${connected.label}`}
+              destructive
+              onPress={confirmDelete.setOn}
             />
           </>
         ) : (
@@ -76,14 +93,25 @@ export const SyncSection = () => {
         )}
       </Card>
       <ConfirmDialog
-        visible={confirm.isOn}
+        visible={confirmDisconnect.isOn}
         title={`Disconnect ${connected?.label}?`}
         message="Syncing stops. Your decks stay on this device and the copies in your cloud storage are left as they are."
         confirmTitle="Disconnect"
-        onCancel={confirm.setOff}
+        onCancel={confirmDisconnect.setOff}
         onConfirm={() => {
-          confirm.setOff();
+          confirmDisconnect.setOff();
           void disconnect();
+        }}
+      />
+      <ConfirmDialog
+        visible={confirmDelete.isOn}
+        title={`Delete synced data from ${connected?.label}?`}
+        message="This removes the synced copies of your decks from your cloud storage and stops syncing. Decks on this device stay. Any other device still connected will upload its decks again until you disconnect it there."
+        confirmTitle="Delete"
+        onCancel={confirmDelete.setOff}
+        onConfirm={() => {
+          confirmDelete.setOff();
+          void removeSyncedData();
         }}
       />
     </>

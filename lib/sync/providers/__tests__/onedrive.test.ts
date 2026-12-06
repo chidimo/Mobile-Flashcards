@@ -72,3 +72,24 @@ describe("OneDrive provider", () => {
     expect(calls[0].url).toContain("deck%20a%231.json");
   });
 });
+
+describe("OneDrive provider remove", () => {
+  it("deletes the file by name", async () => {
+    const { provider, calls } = make(res(204));
+
+    await provider.remove("deck-a.json");
+
+    expect(calls[0].init.method).toBe("DELETE");
+    expect(calls[0].url).toContain("/special/approot:/deck-a.json");
+  });
+
+  it("treats a file that is already gone as done", async () => {
+    const { provider } = make(res(404));
+    await expect(provider.remove("deck-a.json")).resolves.toBeUndefined();
+  });
+
+  it("surfaces other failures", async () => {
+    const { provider } = make(res(403, "no"));
+    await expect(provider.remove("deck-a.json")).rejects.toThrow("403");
+  });
+});

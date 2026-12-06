@@ -259,3 +259,16 @@ export class SyncEngine {
     );
   }
 }
+
+/** Removes every sync file from the person's cloud storage; returns how many were deleted. */
+export const deleteAllSyncedData = async (provider: StorageProvider) => {
+  const files = (await provider.list()).filter(
+    (file) => deckIdFromFileName(file.name) !== null,
+  );
+
+  for (const file of files) {
+    await provider.remove(file.name);
+  }
+
+  return files.length;
+};

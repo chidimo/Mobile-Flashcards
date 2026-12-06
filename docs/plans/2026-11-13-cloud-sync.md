@@ -130,7 +130,7 @@ Change detection uses revisions and hashes, not clocks, so clock skew can't caus
 | 6 Settings section                                                             | #95                        | done; hidden until a service is configured  |
 | 7 OAuth (PKCE) sign-in, secure token storage, Dropbox and OneDrive definitions | next PR                    | done against mocks; Drive sign-in not built |
 
-Not built yet: "Delete my synced data", purging old tombstones, the web build's sign-in, privacy policy and Data safety updates.
+Not built yet: purging old tombstones, the web build's sign-in, privacy policy and Data safety updates.
 
 ## Owner setup for what is built
 

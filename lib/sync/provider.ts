@@ -22,6 +22,8 @@ export interface StorageProvider {
     content: string,
     ifRevision?: string,
   ): Promise<{ revision: string }>;
+  /** Deletes a file. A file that is already gone is not an error. */
+  remove(name: string): Promise<void>;
 }
 
 /** A storage service the person can connect: how to sign in, get back in silently, and sign out. */
