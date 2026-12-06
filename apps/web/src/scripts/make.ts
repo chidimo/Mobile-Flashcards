@@ -10,6 +10,7 @@ import {
   downloadName,
   pagePrompt,
   parseDeck,
+  readDeckFromHash,
   toImportJson,
   type ParseResult,
 } from "@flashcards/shared";
@@ -206,6 +207,19 @@ disconnectBtn.addEventListener("click", () => {
   say("info", "Disconnected from Google.");
   refresh();
 });
+
+// A link from the plugin carries a deck after the "#": fill the box with it, then drop it from the address.
+const linked = readDeckFromHash(location.hash);
+if (linked !== null) {
+  textarea.value = linked;
+  readText(linked);
+  history.replaceState(null, "", location.pathname);
+  if (deck())
+    say(
+      "info",
+      "Loaded the deck from the link. Check it, then press Send to my app.",
+    );
+}
 
 selectTab("page");
 refresh();
