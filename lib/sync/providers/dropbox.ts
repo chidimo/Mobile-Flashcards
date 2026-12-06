@@ -59,6 +59,16 @@ export const createDropboxProvider = (http: Http): StorageProvider => ({
     return { content: await response.text(), revision: meta.rev };
   },
 
+  async remove(name) {
+    const response = await http(`${API}/files/delete_v2`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: `/${name}` }),
+    });
+    // 409 is path_lookup/not_found: already gone.
+    if (response.status !== 409) await ensureOk(response);
+  },
+
   async write(name, content, ifRevision) {
     const mode =
       ifRevision === undefined

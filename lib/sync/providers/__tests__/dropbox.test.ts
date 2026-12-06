@@ -94,3 +94,28 @@ describe("Dropbox provider", () => {
     await expect(provider.write("deck-a.json", "x")).rejects.toThrow("500");
   });
 });
+
+describe("Dropbox provider remove", () => {
+  it("deletes the file by path", async () => {
+    const { provider, calls } = make(res(200, { metadata: {} }));
+
+    await provider.remove("deck-a.json");
+
+    expect(calls[0].url).toContain("/files/delete_v2");
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({
+      path: "/deck-a.json",
+    });
+  });
+
+  it("treats a file that is already gone as done", async () => {
+    const { provider } = make(
+      res(409, { error_summary: "path_lookup/not_found/.." }),
+    );
+    await expect(provider.remove("deck-a.json")).resolves.toBeUndefined();
+  });
+
+  it("surfaces other failures", async () => {
+    const { provider } = make(res(403, "no"));
+    await expect(provider.remove("deck-a.json")).rejects.toThrow("403");
+  });
+});

@@ -128,3 +128,39 @@ describe("Drive provider", () => {
     );
   });
 });
+
+describe("Drive provider remove", () => {
+  it("deletes the file by id", async () => {
+    const { provider, calls } = make(
+      listing({ id: "i1", name: "deck-a.json", version: "1" }),
+      res(204),
+    );
+
+    await provider.remove("deck-a.json");
+
+    expect(calls[1].init.method).toBe("DELETE");
+    expect(calls[1].url).toContain("/files/i1");
+  });
+
+  it("does nothing for a file that isn't there", async () => {
+    const { provider, calls } = make(listing());
+
+    await provider.remove("deck-a.json");
+
+    expect(calls).toHaveLength(1);
+  });
+
+  it("treats a 404 as done and surfaces other failures", async () => {
+    const gone = make(
+      listing({ id: "i1", name: "deck-a.json", version: "1" }),
+      res(404),
+    );
+    await expect(gone.provider.remove("deck-a.json")).resolves.toBeUndefined();
+
+    const denied = make(
+      listing({ id: "i1", name: "deck-a.json", version: "1" }),
+      res(403, "no"),
+    );
+    await expect(denied.provider.remove("deck-a.json")).rejects.toThrow("403");
+  });
+});

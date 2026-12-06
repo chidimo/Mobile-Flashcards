@@ -6,6 +6,7 @@ import { SyncSection } from "../sync-section";
 
 const mockConnect = jest.fn();
 const mockDisconnect = jest.fn();
+const mockDelete = jest.fn();
 const mockSyncNow = jest.fn();
 let mockSync: Record<string, unknown> = {};
 
@@ -14,6 +15,7 @@ jest.mock("@/context/sync-context", () => ({
   useSync: () => ({
     connect: mockConnect,
     disconnect: mockDisconnect,
+    deleteSyncedData: mockDelete,
     syncNow: mockSyncNow,
     ...mockSync,
   }),
@@ -41,7 +43,9 @@ const render = () => {
 };
 
 beforeEach(() => {
-  [mockConnect, mockDisconnect, mockSyncNow].forEach((m) => m.mockReset());
+  [mockConnect, mockDisconnect, mockDelete, mockSyncNow].forEach((m) =>
+    m.mockReset(),
+  );
   mockSync = {
     providers: [service("dropbox"), service("onedrive")],
     connectedId: null,
@@ -132,5 +136,40 @@ describe("SyncSection", () => {
     act(() => byLabel("Cancel").props.onPress());
 
     expect(mockDisconnect).not.toHaveBeenCalled();
+  });
+
+  it("asks before deleting synced data, then deletes it once confirmed", async () => {
+    mockSync = { ...mockSync, connectedId: "dropbox", status: "idle" };
+    const { byLabel } = render();
+
+    act(() => byLabel("Delete synced data").props.onPress());
+    expect(mockDelete).not.toHaveBeenCalled();
+
+    await act(async () => byLabel("Delete").props.onPress());
+    expect(mockDelete).toHaveBeenCalled();
+  });
+
+  it("keeps the synced data when the delete is cancelled", () => {
+    mockSync = { ...mockSync, connectedId: "dropbox", status: "idle" };
+    const { byLabel } = render();
+
+    act(() => byLabel("Delete synced data").props.onPress());
+    act(() => byLabel("Cancel").props.onPress());
+
+    expect(mockDelete).not.toHaveBeenCalled();
+  });
+
+  it("shows why the delete failed", async () => {
+    mockSync = { ...mockSync, connectedId: "dropbox", status: "idle" };
+    mockDelete.mockRejectedValue(new Error("Offline"));
+    const { byLabel } = render();
+
+    act(() => byLabel("Delete synced data").props.onPress());
+    await act(async () => byLabel("Delete").props.onPress());
+
+    expect(Alert.alert).toHaveBeenCalledWith(
+      "Couldn't delete synced data",
+      "Offline",
+    );
   });
 });

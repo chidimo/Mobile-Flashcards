@@ -71,6 +71,14 @@ export const createDriveProvider = (http: Http): StorageProvider => {
       return { content: await content.text(), revision };
     },
 
+    async remove(name) {
+      const id = await idOf(name);
+      if (!id) return;
+      const response = await http(`${FILES}/${id}`, { method: "DELETE" });
+      if (response.status !== 404) await ensureOk(response);
+      ids.delete(name);
+    },
+
     async write(name, content, ifRevision) {
       const id = await idOf(name);
       if (!id) {

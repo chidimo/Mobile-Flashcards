@@ -37,6 +37,11 @@ export const createOneDriveProvider = (http: Http): StorageProvider => ({
     return { content: await content.text(), revision: meta.eTag };
   },
 
+  async remove(name) {
+    const response = await http(itemUrl(name), { method: "DELETE" });
+    if (response.status !== 404) await ensureOk(response);
+  },
+
   async write(name, content, ifRevision) {
     // `fail` makes creating a file that now exists a conflict; If-Match guards replacing one.
     const query =

@@ -1,7 +1,7 @@
 import { useFlash } from "@/context/app-context";
 import { syncProviderKey, syncRecordsKey, syncStatusKey } from "@/constants";
 import { createAppSyncStore } from "@/lib/sync/app-sync-store";
-import { SyncEngine } from "@/lib/sync/engine";
+import { deleteAllSyncedData, SyncEngine } from "@/lib/sync/engine";
 import { ProviderDefinition, StorageProvider } from "@/lib/sync/provider";
 import { providers as defaultProviders } from "@/lib/sync/providers";
 import { SyncRecord } from "@/lib/sync/types";
@@ -40,6 +40,8 @@ interface SyncContext {
   error: string | null;
   connect: (id: string) => Promise<void>;
   disconnect: () => Promise<void>;
+  /** Deletes the synced copies from the cloud storage, then disconnects. Decks on this device stay. */
+  deleteSyncedData: () => Promise<void>;
   syncNow: () => Promise<void>;
 }
 
@@ -72,6 +74,7 @@ export const SyncProvider = (props: Props) => {
   flashRef.current = flash;
 
   const engineRef = useRef<SyncEngine | null>(null);
+  const providerRef = useRef<StorageProvider | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const makeEngine = useCallback((provider: StorageProvider) => {
@@ -139,6 +142,7 @@ export const SyncProvider = (props: Props) => {
           return;
         }
 
+        providerRef.current = provider;
         engineRef.current = makeEngine(provider);
         setConnectedId(definition.id);
         await syncNow();
@@ -179,6 +183,23 @@ export const SyncProvider = (props: Props) => {
     return () => sub.remove();
   }, [syncNow]);
 
+  const disconnect = useCallback(async () => {
+    const definition = providers.find((p) => p.id === connectedId);
+
+    if (pending.current) {
+      clearTimeout(pending.current);
+    }
+    engineRef.current = null;
+    providerRef.current = null;
+
+    await definition?.disconnect();
+    await removeFromStorage(syncProviderKey);
+    await removeFromStorage(syncRecordsKey);
+    setConnectedId(null);
+    setStatus(syncStatuses.off);
+    setError(null);
+  }, [providers, connectedId]);
+
   const value = useMemo<SyncContext>(
     () => ({
       providers,
@@ -195,6 +216,7 @@ export const SyncProvider = (props: Props) => {
         }
 
         const provider = await definition.connect();
+        providerRef.current = provider;
         engineRef.current = makeEngine(provider);
 
         await setItemToStorage(id, syncProviderKey);
@@ -202,23 +224,41 @@ export const SyncProvider = (props: Props) => {
         setError(null);
         await syncNow();
       },
-      async disconnect() {
-        const definition = providers.find((p) => p.id === connectedId);
+      disconnect,
+      async deleteSyncedData() {
+        const provider = providerRef.current;
 
+        if (!provider) {
+          throw new Error("Connect a storage service first.");
+        }
         if (pending.current) {
           clearTimeout(pending.current);
         }
+
+        const engine = engineRef.current;
         engineRef.current = null;
 
-        await definition?.disconnect();
-        await removeFromStorage(syncProviderKey);
-        await removeFromStorage(syncRecordsKey);
-        setConnectedId(null);
-        setStatus(syncStatuses.off);
-        setError(null);
+        try {
+          await deleteAllSyncedData(provider);
+        } catch (e) {
+          // Keep syncing as before if the cloud copy couldn't be removed.
+          engineRef.current = engine;
+          throw e;
+        }
+
+        await disconnect();
       },
     }),
-    [providers, connectedId, status, lastSyncedAt, error, syncNow, makeEngine],
+    [
+      providers,
+      connectedId,
+      status,
+      lastSyncedAt,
+      error,
+      syncNow,
+      makeEngine,
+      disconnect,
+    ],
   );
 
   return <SyncCtx.Provider value={value}>{children}</SyncCtx.Provider>;

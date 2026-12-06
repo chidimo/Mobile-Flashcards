@@ -24,6 +24,10 @@ export class FakeProvider implements StorageProvider {
     return { content: file.content, revision: String(file.revision) };
   }
 
+  async remove(name: string) {
+    this.files.delete(name);
+  }
+
   async write(name: string, content: string, ifRevision?: string) {
     if (this.beforeWrite) {
       const hook = this.beforeWrite;

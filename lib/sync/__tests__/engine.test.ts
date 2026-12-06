@@ -1,4 +1,4 @@
-import { SyncEngine } from "../engine";
+import { deleteAllSyncedData, SyncEngine } from "../engine";
 import { deckFileName, parseRemoteFile } from "../remote-file";
 import { FakeProvider, FakeStore, makeCard, makeDeck } from "./helpers";
 
@@ -316,5 +316,27 @@ describe("SyncEngine safety", () => {
 
     expect(first).toBe(second);
     expect([...cloud.files.keys()]).toEqual([deckFileName("d1")]);
+  });
+});
+
+describe("deleteAllSyncedData", () => {
+  it("removes every deck file and tombstone, and nothing else", async () => {
+    const cloud = new FakeProvider();
+    const a = device(cloud);
+    a.store.save(makeDeck("d1"));
+    a.store.save(makeDeck("d2"));
+    await a.engine.sync();
+    a.store.delete("d2");
+    await a.engine.sync();
+    cloud.files.set("notes.txt", { content: "keep me", revision: 99 });
+
+    const removed = await deleteAllSyncedData(cloud);
+
+    expect(removed).toBe(2);
+    expect([...cloud.files.keys()]).toEqual(["notes.txt"]);
+  });
+
+  it("is fine when there is nothing to delete", async () => {
+    expect(await deleteAllSyncedData(new FakeProvider())).toBe(0);
   });
 });
