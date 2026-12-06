@@ -1,0 +1,77 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const playUrl =
+  "https://play.google.com/store/apps/details?id=com.chidimo.mobileflashcards";
+const makeDeckUrl = "https://chidiorji.com/applications/flashcards/make";
+
+const features = [
+  "Create decks and cards (Markdown, code blocks with syntax colours).",
+  "Quizzes with pass marks and a scoreboard per deck.",
+  "Import decks from a file, or ask an AI chat to make one with the built-in prompt.",
+  "Search across all decks and cards; archive decks you are not using.",
+  "Export all decks to one backup file and import it back.",
+  "Optional sync across devices through your own Google Drive, Dropbox or OneDrive.",
+];
+
+const shots = [
+  { src: "/images/flashcards/light/01-home.jpg", alt: "Deck list (light theme)" },
+  { src: "/images/flashcards/dark/08-quiz-question.jpg", alt: "A quiz question (dark theme)" },
+];
+---
+
+<Layout
+  title="Mobile Flashcards"
+  description="Mobile Flashcards: build flashcard decks, quiz yourself, and track your scores. An Android app by Chidi Orji."
+>
+  <h1>Mobile Flashcards</h1>
+  <p class="lead">Build flashcard decks, quiz yourself, and track your scores.</p>
+
+  <p>
+    <a class="badge" href={playUrl} rel="noopener noreferrer">
+      <img
+        src="/google-play-badge.png"
+        alt="Get Mobile Flashcards on Google Play"
+        width="478"
+        height="142"
+      />
+    </a>
+  </p>
+
+  <h2>What it does</h2>
+  <ul>
+    {features.map((feature) => <li>{feature}</li>)}
+  </ul>
+
+  <h2>Make a deck from what you read</h2>
+  <p class="muted">
+    Copy a ready-made prompt, paste it into your AI chat with the page you just
+    read, and send the deck it gives you to your phone through your own Google
+    Drive.
+  </p>
+  <a class="button" href={makeDeckUrl}>Make a deck from a page you read</a>
+
+  <h2>Screenshots</h2>
+  <ul class="shots">
+    {
+      shots.map((shot) => (
+        <li>
+          <img src={shot.src} alt={shot.alt} width="540" height="1200" loading="lazy" />
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Your data</h2>
+  <p class="muted">
+    Your decks live on your device. Sync is optional and goes to your own cloud
+    storage. Nothing is sent to the developer. Read the full
+    <a href="/privacy">privacy policy</a>.
+  </p>
+
+  <h2>Contact</h2>
+  <p class="muted">
+    Questions or support requests:
+    <a href="mailto:orjichidi95@gmail.com">orjichidi95@gmail.com</a>.
+  </p>
+</Layout>

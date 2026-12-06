@@ -1,6 +1,6 @@
 # Project standards
 
-- This is a monorepo. The Expo app lives in `apps/mobile` (its own `package.json`, lockfile and `eas.json`); shared tooling (prettier, knip) and the root scripts are at the top. Run app commands from the root as `yarn mobile:<script>` or from `apps/mobile`. Paths in this file are relative to `apps/mobile` unless they start with `apps/` or `docs/`.
+- This is a monorepo. The Expo app lives in `apps/mobile` (its own `package.json`, lockfile and `eas.json`); shared tooling (prettier, knip) and the root scripts are at the top. The public website (home page and privacy policy for flashcards.chidiorji.com) is an Astro site in `apps/web`, deployed on Vercel with the root directory set to `apps/web`. Run app commands from the root as `yarn mobile:<script>` / `yarn web:<script>` or from the app's folder. Paths in this file are relative to `apps/mobile` unless they start with `apps/` or `docs/`.
 
 - Keep code comments and docstrings short. State the non-obvious rule in one line; don't restate history, alternatives considered, or every downstream consequence. If an example gets the point across faster than an explanation, use the example instead of prose.
 

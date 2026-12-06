@@ -16,6 +16,11 @@
     "mobile:build:preview:local": "yarn --cwd apps/mobile build:preview:local",
     "mobile:build:android:production": "yarn --cwd apps/mobile build:android:production",
     "mobile:submit:android": "yarn --cwd apps/mobile submit:android",
+    "web:dev": "yarn --cwd apps/web dev",
+    "web:build": "yarn --cwd apps/web build",
+    "web:preview": "yarn --cwd apps/web preview",
+    "web:typecheck": "yarn --cwd apps/web typecheck",
+    "web:test": "yarn --cwd apps/web test",
     "knip": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
