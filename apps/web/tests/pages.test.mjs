@@ -42,9 +42,11 @@ test("the deck maker is built, linked from the home page and the policy, and in 
     /<title>Make a Mobile Flashcards deck from a page you read<\/title>/,
   );
   assert.match(make, /id="deck-json"/);
-  assert.match(
+  assert.match(make, /First ask me for the link to the page or its text/);
+  assert.doesNotMatch(
     make,
-    /I&#39;ve just read the page below|I've just read the page below/,
+    /paste the page text here/,
+    "the prompt asks for the page; it has no placeholder to fill in",
   );
   assert.match(
     make,
