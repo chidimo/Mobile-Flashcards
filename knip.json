@@ -16,6 +16,10 @@
         "metro.config.js"
       ],
       "metro": false
+    },
+    "apps/web": {
+      "entry": ["tests/*.test.mjs"],
+      "ignore": ["src/layouts/Prose.astro"]
     }
   }
 }

@@ -21,12 +21,16 @@ jobs:
           cache-dependency-path: |
             yarn.lock
             apps/mobile/yarn.lock
+            apps/web/yarn.lock
 
       - name: Install root tools (prettier, knip)
         run: yarn install --frozen-lockfile
 
       - name: Install mobile dependencies
         run: yarn --cwd apps/mobile install --frozen-lockfile
+
+      - name: Install web dependencies
+        run: yarn --cwd apps/web install --frozen-lockfile
 
       - name: Check formatting (prettier)
         run: yarn format:check
@@ -36,6 +40,15 @@ jobs:
 
       - name: Lint
         run: yarn mobile:lint
+
+      - name: Typecheck web
+        run: yarn web:typecheck
+
+      - name: Build web
+        run: yarn web:build
+
+      - name: Test web pages
+        run: yarn web:test
 
       - name: Unused code and dependencies (knip)
         run: yarn knip
