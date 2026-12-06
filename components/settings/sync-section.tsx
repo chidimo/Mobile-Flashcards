@@ -5,6 +5,7 @@ import { Alert, Text } from "react-native";
 import { ActionRow } from "../ui/action-row";
 import { Card } from "../ui/card";
 import { ConfirmDialog } from "../ui/confirm-dialog";
+import { ProviderLogo } from "./provider-logo";
 
 const statusText = (
   status: SyncStatus,
@@ -61,7 +62,7 @@ export const SyncSection = () => {
         {connected ? (
           <>
             <ActionRow
-              icon="refresh-cw"
+              leading={<ProviderLogo id={connected.id} />}
               label={`Syncing with ${connected.label}`}
               description={statusText(status, lastSyncedAt, error)}
               onPress={() => void syncNow()}
@@ -84,7 +85,7 @@ export const SyncSection = () => {
           available.map((p) => (
             <ActionRow
               key={p.id}
-              icon="cloud"
+              leading={<ProviderLogo id={p.id} />}
               label={`Sync with ${p.label}`}
               description="Keep your decks the same on every device"
               onPress={() => void connectTo(p.id)}

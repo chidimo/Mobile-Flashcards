@@ -2477,7 +2477,7 @@
   dependencies:
     "@react-native-vector-icons/common" "^13.0.4"
 
-"@react-native-vector-icons/material-design-icons@^13.0.0":
+"@react-native-vector-icons/material-design-icons@^13.0.0", "@react-native-vector-icons/material-design-icons@^13.1.5":
   version "13.1.5"
   resolved "https://registry.yarnpkg.com/@react-native-vector-icons/material-design-icons/-/material-design-icons-13.1.5.tgz#f50821c8032c0698b1b8b546482165d9435a93e7"
   integrity sha512-RuGQMy3/A+u+AOrP7uW/n1heGoOYdfreLJ9lKdxtbsyZHQ0QZBJVk9zqErCtQBglOjMPbnKZXjUdc0FI53lYgA==
