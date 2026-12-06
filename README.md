@@ -1,5 +1,26 @@
 # Mobile Flashcards 👋
 
+## Repo layout
+
+```
+apps/mobile   the Expo app (own package.json, yarn.lock, eas.json)
+apps/web      the website: home page and privacy policy (Astro, static)
+docs          plans and handoff notes
+examples      sample decks
+store-screenshots   Play Store images
+```
+
+The root holds shared tooling (prettier, knip) and `mobile:*` scripts that run in `apps/mobile`.
+
+```bash
+yarn install                      # root tools
+yarn --cwd apps/mobile install    # the app
+yarn mobile:start                 # run the app
+yarn --cwd apps/web install && yarn web:dev   # the website
+yarn mobile:test                  # app tests
+yarn format:check && yarn knip    # repo-wide checks
+```
+
 ## Deployment workflow
 
 1. Build app

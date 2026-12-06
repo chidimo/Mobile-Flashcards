@@ -1,10 +1,25 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreBinaries": ["eas"],
-  "ignoreDependencies": ["expo-updates", "expo-document-picker"],
-  "ignore": [
-    "components/deck/deck-from-document.tsx",
-    "lib/ai-document-processor.ts",
-    "lib/document-parser.ts"
-  ]
+  "workspaces": {
+    ".": {},
+    "apps/mobile": {
+      "ignoreBinaries": ["eas"],
+      "ignoreDependencies": [
+        "babel-preset-expo",
+        "expo-document-picker",
+        "expo-updates"
+      ],
+      "ignore": [
+        "components/deck/deck-from-document.tsx",
+        "lib/ai-document-processor.ts",
+        "lib/document-parser.ts",
+        "metro.config.js"
+      ],
+      "metro": false
+    },
+    "apps/web": {
+      "entry": ["tests/*.test.mjs"],
+      "ignore": ["src/layouts/Prose.astro"]
+    }
+  }
 }
