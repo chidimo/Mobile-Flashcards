@@ -61,7 +61,7 @@ export function SyncProvider({
 
   const flashRef = useRef(flash);
   flashRef.current = flash;
-  
+
   const engineRef = useRef<SyncEngine | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
 

@@ -49,7 +49,7 @@ export const applyChangesToStore = (
   const deletedDecks: DeletedDeck[] | undefined = store.deletedDecks?.filter(
     (d) => !cleared.has(d.id),
   );
-  
+
   return {
     ...store,
     flashcards,
