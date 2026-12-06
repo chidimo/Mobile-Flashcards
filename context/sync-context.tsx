@@ -152,7 +152,7 @@ export const SyncProvider = (props: Props) => {
 
   // A little after the last change, and as the app goes to the background.
   useEffect(() => {
-    if (!engineRef.current || status === "syncing") {
+    if (!engineRef.current) {
       return;
     }
     if (pending.current) {
