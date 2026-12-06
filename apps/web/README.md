@@ -20,8 +20,8 @@ yarn web:typecheck
 ## Deploying on Vercel
 
 1. Import the GitHub repo as a new project and set **Root Directory** to `apps/web` (framework: Astro, build `astro build`, output `dist`).
-2. Production branch: `main`. Pull requests get preview URLs.
-3. Settings → Git → Ignored Build Step: `git diff --quiet HEAD^ HEAD -- apps/web` (skips builds when nothing in the website changed).
+2. Production branch: `main`. Like olamma, `vercel.json` makes Vercel deploy only on `main` (`git.deploymentEnabled` plus an `ignoreCommand` that skips every other branch), so merging a PR into `dev` deploys nothing. Leave the dashboard's Ignored Build Step empty: `vercel.json` overrides it.
+3. The repo must be connected under Settings → Git, and the Vercel GitHub app needs access to this repository (GitHub → Settings → Applications → Vercel → Repository access). A working connection shows as a "Vercel" status on commits to `main`.
 4. Settings → Domains: add `flashcards.chidiorji.com`, then at the DNS provider add a `CNAME` for `flashcards` to the target Vercel shows (usually `cname.vercel-dns.com`).
 5. `vercel.json` turns on clean URLs (`/privacy`) and basic security headers.
 
