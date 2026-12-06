@@ -23,6 +23,26 @@ test("the home page names the app, links to Play and to the privacy policy", () 
   );
 });
 
+test("the home page has the support links, opening safely, in neutral words", () => {
+  const html = page("index.html");
+  for (const url of [
+    "https://buymeacoffee.com/chidimo",
+    "https://buymeamalt.com/@chidimo",
+  ]) {
+    const tag = html.match(
+      new RegExp(
+        `<a[^>]*href="${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>`,
+      ),
+    );
+    assert.ok(tag, `${url} is missing`);
+    assert.match(tag[0], /target="_blank"/);
+    assert.match(tag[0], /rel="noopener noreferrer"/);
+  }
+  assert.match(html, /id="support"/);
+  assert.match(html, /href="\/#support"/, "the footer links to the section");
+  assert.doesNotMatch(html, /donat/i, "the page says support, not donate");
+});
+
 test("the privacy policy covers sync, deleting data and Google's Limited Use statement", () => {
   const html = page("privacy.html");
   assert.match(html, /<title>Mobile Flashcards Privacy Policy<\/title>/);

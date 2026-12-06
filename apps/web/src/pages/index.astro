@@ -13,6 +13,11 @@ const features = [
   "Optional sync across devices through your own Google Drive, Dropbox or OneDrive.",
 ];
 
+const supportLinks = [
+  { label: "Buy me a coffee", href: "https://buymeacoffee.com/chidimo" },
+  { label: "Buy me a malt", href: "https://buymeamalt.com/@chidimo" },
+];
+
 const shots = [
   { src: "/images/flashcards/light/01-home.jpg", alt: "Deck list (light theme)" },
   { src: "/images/flashcards/dark/08-quiz-question.jpg", alt: "A quiz question (dark theme)" },
@@ -41,6 +46,26 @@ const shots = [
   <ul>
     {features.map((feature) => <li>{feature}</li>)}
   </ul>
+
+  <h2 id="support">Support my work</h2>
+  <p class="muted">
+    If Mobile Flashcards is useful to you, you can buy me a coffee or a malt.
+    It's entirely optional, and nothing in the app is locked behind it.
+  </p>
+  <p class="actions">
+    {
+      supportLinks.map((link) => (
+        <a
+          class="button button-line"
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {link.label}
+        </a>
+      ))
+    }
+  </p>
 
   <h2>Make a deck from what you read</h2>
   <p class="muted">
