@@ -5,12 +5,11 @@ const instructions = `Make 25-30 cards that test understanding, not just recall.
 
 File shape: {"id", "title", "passMark" (1-100), "questions": [{"id", "question", "answer", "hint" (optional)}]}. Valid JSON only. Every "id" is a unique UUID v4. "question", "answer" and "hint" are Markdown; put code in fenced blocks that name the language (\`\`\`css, \`\`\`js).`;
 
-export const pagePrompt = `I've just read the page below. Turn it into a flashcard deck and generate it as a downloadable file named [topic-name].json (lowercase, hyphens).
+export const pagePrompt = `I want to turn a page I've just read into a flashcard deck. First ask me for the link to the page or its text, and wait for my answer. If you can't open the link, ask me to paste the text instead.
 
-${instructions}
+Then generate the deck as a downloadable file named [topic-name].json (lowercase, hyphens).
 
-The page:
-[paste the page text here, or its link]`;
+${instructions}`;
 
 export const conversationPrompt = `Turn what we've discussed into a flashcard deck and generate it as a downloadable file named [topic-name].json (lowercase, hyphens).
 
