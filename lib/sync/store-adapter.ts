@@ -34,18 +34,22 @@ export const applyChangesToStore = (
 ): StoreValue => {
   const flashcards = { ...store.flashcards };
   const myScores: Record<string, ScoreSaver[]> = { ...store.myScores };
+
   for (const deck of put) {
     flashcards[deck.id] = toDeck(deck);
     myScores[deck.id] = deck.scores;
   }
+
   for (const id of remove) {
     delete flashcards[id];
     delete myScores[id];
   }
+
   const cleared = new Set(clearDeleted);
   const deletedDecks: DeletedDeck[] | undefined = store.deletedDecks?.filter(
     (d) => !cleared.has(d.id),
   );
+  
   return {
     ...store,
     flashcards,

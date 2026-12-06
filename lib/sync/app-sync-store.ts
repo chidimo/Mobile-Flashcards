@@ -18,18 +18,20 @@ type RecordsSide = {
 export const createAppSyncStore = (
   app: AppSide,
   records: RecordsSide,
-): SyncStore => ({
-  async read() {
-    return {
-      ...snapshotFromStore(app.readStore()),
-      records: (await records.load()) ?? {},
-    };
-  },
-  async write({ put, remove, clearDeleted, records: next }) {
-    // Skip when nothing changed so a no-op sync doesn't re-render the app or trigger another sync.
-    if (put.length || remove.length || clearDeleted.length) {
-      app.applyChanges({ put, remove, clearDeleted });
-    }
-    await records.save(next);
-  },
-});
+): SyncStore => {
+  return {
+    async read() {
+      return {
+        ...snapshotFromStore(app.readStore()),
+        records: (await records.load()) ?? {},
+      };
+    },
+    async write({ put, remove, clearDeleted, records: next }) {
+      // Skip when nothing changed so a no-op sync doesn't re-render the app or trigger another sync.
+      if (put.length || remove.length || clearDeleted.length) {
+        app.applyChanges({ put, remove, clearDeleted });
+      }
+      await records.save(next);
+    },
+  };
+};

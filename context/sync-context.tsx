@@ -53,13 +53,16 @@ export function SyncProvider({
   debounceMs = DEBOUNCE_MS,
 }: Readonly<Props>) {
   const flash = useFlash();
-  const [connectedId, setConnectedId] = useState<string | null>(null);
+
   const [status, setStatus] = useState<SyncStatus>("off");
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const engineRef = useRef<SyncEngine | null>(null);
+  const [connectedId, setConnectedId] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+
   const flashRef = useRef(flash);
   flashRef.current = flash;
+  
+  const engineRef = useRef<SyncEngine | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const makeEngine = useCallback((provider: StorageProvider) => {

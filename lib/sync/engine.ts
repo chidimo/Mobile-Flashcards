@@ -52,6 +52,7 @@ const message = (error: unknown) =>
 /** One pass. Returns `retry` when another device wrote in the middle of it. */
 const syncPass = async (provider: StorageProvider, store: SyncStore) => {
   const snap = await store.read();
+
   const result: SyncResult = {
     uploaded: 0,
     downloaded: 0,
@@ -64,6 +65,7 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
   const remote: Record<string, { revision: string; deletedAt?: string }> = {};
   const contents = new Map<string, RemoteContent>();
   const skip = new Set<string>();
+
   for (const file of await provider.list()) {
     const id = deckIdFromFileName(file.name);
     if (id === null) continue;
@@ -72,6 +74,7 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
       remote[id] = { revision: file.revision };
       continue;
     }
+
     try {
       const read = await provider.read(file.name);
       const parsed = parseRemoteFile(read.content);
@@ -87,19 +90,25 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
     }
   }
 
-  const without = <T>(map: Record<string, T>) =>
-    Object.fromEntries(Object.entries(map).filter(([id]) => !skip.has(id)));
+  const without = <T>(map: Record<string, T>) => {
+    return Object.fromEntries(
+      Object.entries(map).filter(([id]) => !skip.has(id)),
+    );
+  };
+
   const plan = planSync({
+    remote,
     decks: without(snap.decks),
     deleted: without(snap.deleted),
-    remote,
     records: without(snap.records),
   });
 
   const records = { ...snap.records };
+
   const put: SyncDeck[] = [];
   const remove: string[] = [];
   const clearDeleted: string[] = [];
+
   let retry = false;
 
   const attempt = async (work: () => Promise<void>) => {
@@ -110,6 +119,7 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
       else throw error;
     }
   };
+
   const remoteDeck = (id: string) => {
     const content = contents.get(id);
     if (content?.kind !== "deck")
@@ -129,6 +139,7 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
       result.uploaded += 1;
     });
   }
+
   for (const { id, deletedAt, ifRevision } of plan.tombstones) {
     await attempt(async () => {
       await provider.write(
@@ -140,6 +151,7 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
       result.deleted += 1;
     });
   }
+
   for (const { id, revive } of plan.downloads) {
     const deck = remoteDeck(id);
     put.push(deck);
@@ -147,6 +159,7 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
     if (revive) clearDeleted.push(id);
     result.downloaded += 1;
   }
+
   for (const { id, ifRevision } of plan.conflicts) {
     await attempt(async () => {
       const merged = mergeDecks(
@@ -164,12 +177,16 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
       result.merged += 1;
     });
   }
+
   for (const id of plan.deletes) {
     remove.push(id);
     delete records[id];
     result.deleted += 1;
   }
-  for (const id of plan.forget) delete records[id];
+
+  for (const id of plan.forget) {
+    delete records[id];
+  }
 
   // The person may have edited while we were talking to the network. Don't overwrite those decks
   // or move their baselines: the next sync sees the edit and merges.
@@ -181,6 +198,7 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
       (before ? hashDeck(before) : null) !== (after ? hashDeck(after) : null)
     );
   };
+
   const applicable = (id: string) => {
     if (!stale(id)) return true;
     if (snap.records[id]) records[id] = snap.records[id];
@@ -194,6 +212,7 @@ const syncPass = async (provider: StorageProvider, store: SyncStore) => {
     clearDeleted: clearDeleted.filter((id) => !stale(id)),
     records,
   });
+
   return { result, retry };
 };
 
@@ -221,14 +240,19 @@ export class SyncEngine {
       deleted: 0,
       errors: [],
     };
+
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
       const { result, retry } = await syncPass(this.provider, this.store);
+
       total.uploaded += result.uploaded;
       total.downloaded += result.downloaded;
       total.merged += result.merged;
       total.deleted += result.deleted;
       total.errors = result.errors;
-      if (!retry) return total;
+
+      if (!retry) {
+        return total;
+      }
     }
     throw new Error(
       "Another device kept changing your decks. Try syncing again.",
