@@ -154,27 +154,6 @@ li + li {
   text-decoration: none;
 }
 
-.shots {
-  display: flex;
-  gap: 1rem;
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.shots li {
-  width: 11rem;
-  margin: 0;
-}
-
-.shots img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-}
-
 .site-footer {
   border-top: 1px solid var(--rule);
   color: var(--muted);
@@ -310,6 +289,15 @@ li + li {
 .button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.button img {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 0.5rem;
+  border-radius: 5px;
+  vertical-align: -4px;
 }
 
 .button-line {
