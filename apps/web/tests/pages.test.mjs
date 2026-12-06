@@ -23,6 +23,15 @@ test("the home page names the app, links to Play and to the privacy policy", () 
   );
 });
 
+test("the Google Play link opens in a new tab, safely", () => {
+  const tag = page("index.html").match(
+    /<a[^>]*href="https:\/\/play\.google\.com[^"]*"[^>]*>/,
+  );
+  assert.ok(tag, "the Play link is missing");
+  assert.match(tag[0], /target="_blank"/);
+  assert.match(tag[0], /rel="noopener noreferrer"/);
+});
+
 test("the home page has the support links, opening safely, in neutral words", () => {
   const html = page("index.html");
   for (const url of [
