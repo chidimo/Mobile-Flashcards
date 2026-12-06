@@ -1,5 +1,7 @@
 # Project standards
 
+- This is a monorepo. The Expo app lives in `apps/mobile` (its own `package.json`, lockfile and `eas.json`); shared tooling (prettier, knip) and the root scripts are at the top. Run app commands from the root as `yarn mobile:<script>` or from `apps/mobile`. Paths in this file are relative to `apps/mobile` unless they start with `apps/` or `docs/`.
+
 - Keep code comments and docstrings short. State the non-obvious rule in one line; don't restate history, alternatives considered, or every downstream consequence. If an example gets the point across faster than an explanation, use the example instead of prose.
 
 - No nested or complex ternaries (`a ? x : b ? y : z`, or a ternary whose branches are long JSX). When there are more than two outcomes, use early returns in a small component or helper or an `if / else if` chain; for a value, a small function or a lookup object. A single `cond ? a : b` or `cond ? <X /> : null` is fine.
@@ -12,7 +14,7 @@
 
 ## Releases
 
-- Before any production build, bump `version` in `app.json` (e.g. `1.3.0` to `1.4.0`) and ship the bump with the release. Never build production from an unbumped version. EAS auto-increments the Android version code, but not the version name.
+- Before any production build, bump `version` in `apps/mobile/app.json` (e.g. `1.3.0` to `1.4.0`) and ship the bump with the release. Never build production from an unbumped version. EAS auto-increments the Android version code, but not the version name.
 
 ## Git branching workflow
 
