@@ -56,7 +56,8 @@ export const nativeGoogle: GooglePort = {
     await GoogleSignin.clearCachedAccessToken(token);
   },
 
+  // Like olamma: a failed sign-out must not stop the person disconnecting.
   async signOut() {
-    await GoogleSignin.signOut();
+    await GoogleSignin.signOut().catch(() => undefined);
   },
 };
