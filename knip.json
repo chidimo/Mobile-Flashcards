@@ -21,6 +21,9 @@
       "entry": ["tests/*.test.mjs"],
       "ignore": ["src/layouts/Prose.astro"]
     },
+    "apps/mcp": {
+      "entry": ["tests/*.test.ts"]
+    },
     "packages/shared": {
       "entry": ["tests/*.test.mjs"]
     }

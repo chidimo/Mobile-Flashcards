@@ -22,6 +22,7 @@ jobs:
             yarn.lock
             apps/mobile/yarn.lock
             apps/web/yarn.lock
+            apps/mcp/yarn.lock
 
       - name: Install root tools (prettier, knip)
         run: yarn install --frozen-lockfile
@@ -31,6 +32,9 @@ jobs:
 
       - name: Install web dependencies
         run: yarn --cwd apps/web install --frozen-lockfile
+
+      - name: Install MCP server dependencies
+        run: yarn --cwd apps/mcp install --frozen-lockfile
 
       - name: Check formatting (prettier)
         run: yarn format:check
@@ -52,6 +56,15 @@ jobs:
 
       - name: Test shared code
         run: yarn shared:test
+
+      - name: Typecheck MCP server
+        run: yarn mcp:typecheck
+
+      - name: Test MCP server
+        run: yarn mcp:test
+
+      - name: Build MCP server
+        run: yarn mcp:build
 
       - name: Unused code and dependencies (knip)
         run: yarn knip
