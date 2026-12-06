@@ -386,3 +386,20 @@ li + li {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+.quiz-card {
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+.quiz-question {
+  font-size: 1.125rem;
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+
+.quiz-answer {
+  white-space: pre-wrap;
+}
