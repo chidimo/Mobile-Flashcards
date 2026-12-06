@@ -7,6 +7,7 @@ import {
 } from "../lib/flashcards/drive";
 import {
   conversationPrompt,
+  deckLink,
   downloadName,
   pagePrompt,
   parseDeck,
@@ -28,6 +29,7 @@ const promptBox = byId<HTMLPreElement>("prompt");
 const panel = byId<HTMLElement>("prompt-panel");
 const copyPromptBtn = byId<HTMLButtonElement>("copy-prompt");
 const textarea = byId<HTMLTextAreaElement>("deck-json");
+const quizLink = byId<HTMLAnchorElement>("take-quiz");
 const fileInput = byId<HTMLInputElement>("deck-file");
 const preview = byId<HTMLElement>("preview");
 const sendBtn = byId<HTMLButtonElement>("send");
@@ -129,6 +131,9 @@ const refresh = () => {
   downloadBtn.disabled = !ready;
   copyJsonBtn.disabled = !ready;
   disconnectBtn.hidden = !isSignedIn();
+  const current = deck();
+  quizLink.hidden = current === null;
+  if (current) quizLink.href = deckLink("/quiz", toImportJson(current));
 };
 
 const readText = (text: string) => {

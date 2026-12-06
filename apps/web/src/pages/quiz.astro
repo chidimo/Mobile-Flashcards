@@ -1,0 +1,69 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Take a Mobile Flashcards quiz in your browser"
+  description="Paste a deck and quiz yourself in the browser. Nothing is uploaded or stored.">
+  <h1>Take a quiz</h1>
+  <p class="lead">
+    Paste a deck, or open a link from the <a href="/make">deck maker</a>, and
+    go through the cards one at a time. It all runs in your browser. Nothing is
+    uploaded or saved.
+  </p>
+
+  <section id="setup" class="step">
+    <label for="deck-json">The deck (JSON)</label>
+    <textarea
+      id="deck-json"
+      class="deck-json"
+      rows="8"
+      spellcheck="false"
+      placeholder={'{"title": "…", "passMark": 70, "questions": [ … ]}'}
+    ></textarea>
+    <div class="actions">
+      <button type="button" class="button" id="start" disabled>
+        Start quiz
+      </button>
+    </div>
+    <div id="setup-status" class="status" aria-live="polite"></div>
+  </section>
+
+  <section id="quiz" class="step" hidden>
+    <p class="deck-title" id="quiz-title"></p>
+    <p class="muted" id="quiz-progress"></p>
+    <div class="quiz-card">
+      <p class="quiz-question" id="quiz-question"></p>
+      <p class="muted" id="quiz-hint" hidden></p>
+      <p class="quiz-answer" id="quiz-answer" hidden></p>
+    </div>
+    <div class="actions">
+      <button type="button" class="button" id="reveal">Show answer</button>
+      <button type="button" class="button" id="known" hidden>I knew it</button>
+      <button type="button" class="button button-line" id="missed" hidden>
+        I missed it
+      </button>
+    </div>
+  </section>
+
+  <section id="result" class="step" hidden>
+    <p class="deck-title" id="result-headline"></p>
+    <p id="result-detail"></p>
+    <div class="actions">
+      <button type="button" class="button" id="retry" hidden>
+        Retry the missed cards
+      </button>
+      <button type="button" class="button button-line" id="restart">
+        Start over
+      </button>
+    </div>
+  </section>
+
+  <noscript>
+    <p class="muted">This page needs JavaScript to run the quiz.</p>
+  </noscript>
+</Layout>
+
+<script>
+  import "../scripts/quiz.ts";
+</script>
