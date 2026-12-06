@@ -1,6 +1,6 @@
 # Magpie — a personal capture inbox
 
-Magpie collects shiny things: links, screenshots, videos and notes, saved from any device in two taps, then findable by what they *contain*, not by when you saved them.
+Magpie collects shiny things: links, screenshots, videos and notes, saved from any device in two taps, then findable by what they _contain_, not by when you saved them.
 
 ## Problem
 
@@ -21,16 +21,16 @@ Capture is currently split across WhatsApp-to-self (mobile links, screenshots, v
 
 ## Stack (suggested; change freely)
 
-| Layer | Choice | Why |
-|---|---|---|
-| Frontend | React + Vite, installable PWA | Web Share Target works for installed PWAs on Android Chrome |
-| API | Node + TypeScript (Hono or Fastify) | Typed end to end |
-| DB | Postgres + pgvector, Kysely for queries | One store for metadata, full-text search and vectors |
-| Files | S3-compatible bucket (Cloudflare R2 or Supabase Storage) | Cheap, presigned uploads |
-| Jobs | pg-boss (Postgres-backed queue) | No extra infra |
-| AI | Vision-capable LLM for screenshots; embedding model for search | OCR + caption + tags in one call |
-| Auth | Single-user: passkey, or a long random token in the PWA | No user system needed |
-| Hosting | One small VPS or Fly.io | Simple |
+| Layer    | Choice                                                         | Why                                                         |
+| -------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
+| Frontend | React + Vite, installable PWA                                  | Web Share Target works for installed PWAs on Android Chrome |
+| API      | Node + TypeScript (Hono or Fastify)                            | Typed end to end                                            |
+| DB       | Postgres + pgvector, Kysely for queries                        | One store for metadata, full-text search and vectors        |
+| Files    | S3-compatible bucket (Cloudflare R2 or Supabase Storage)       | Cheap, presigned uploads                                    |
+| Jobs     | pg-boss (Postgres-backed queue)                                | No extra infra                                              |
+| AI       | Vision-capable LLM for screenshots; embedding model for search | OCR + caption + tags in one call                            |
+| Auth     | Single-user: passkey, or a long random token in the PWA        | No user system needed                                       |
+| Hosting  | One small VPS or Fly.io                                        | Simple                                                      |
 
 ## Data model (v1)
 
@@ -60,6 +60,7 @@ Indexes: GIN on `search`, HNSW on `embedding`, btree on `created_at`.
 ## Phases
 
 ### Phase 0 — Skeleton (half a day)
+
 - Monorepo (`apps/web`, `apps/api`, `packages/shared`), TypeScript, lint, formatting.
 - Postgres via docker-compose, migrations, `items` table.
 - Health-check endpoint, env config, a CI workflow that runs typecheck and tests.
@@ -67,6 +68,7 @@ Indexes: GIN on `search`, HNSW on `embedding`, btree on `created_at`.
 **Done when:** `pnpm dev` starts web, API and DB, and a test inserts and reads an item.
 
 ### Phase 1 — Capture (the core; 1–2 days)
+
 - Auth: single-user token or passkey.
 - `POST /items` for link/text, and presigned-upload flow for image/video.
 - PWA manifest with `share_target` (POST, multipart, accepts `text`, `url`, `title`, `files`).
@@ -77,6 +79,7 @@ Indexes: GIN on `search`, HNSW on `embedding`, btree on `created_at`.
 **Done when:** from Android Chrome with the PWA installed, sharing a YouTube link, a screenshot and a video from other apps each lands in the inbox, including after being shared with airplane mode on and then reconnecting.
 
 ### Phase 2 — Enrichment (1–2 days)
+
 - pg-boss worker picks up `pending` items.
 - **Links:** fetch OpenGraph/oEmbed for title, thumbnail and description (YouTube via oEmbed). Extract readable page text where possible. Handle failures and paywalls gracefully.
 - **Images/screenshots:** send to a vision model for OCR text, a one-line caption and 3–6 tags.
@@ -87,6 +90,7 @@ Indexes: GIN on `search`, HNSW on `embedding`, btree on `created_at`.
 **Done when:** a saved screenshot of a recipe becomes searchable by words that appear inside the image, and a saved link shows a real title and thumbnail within about 30 seconds.
 
 ### Phase 3 — Search (1 day)
+
 - Hybrid search: Postgres full-text rank plus vector similarity, combined (e.g. reciprocal rank fusion).
 - Single search box, instant results, filters for kind and date.
 - Small eval set: 20 saved items and queries, with expected hits, run as a test so ranking changes can be checked.
@@ -94,6 +98,7 @@ Indexes: GIN on `search`, HNSW on `embedding`, btree on `created_at`.
 **Done when:** natural-language queries like "that pasta thing with the lemon" find the right item in the top 3 on the eval set.
 
 ### Phase 4 — Resurfacing and polish (1 day)
+
 - Daily or weekly digest: N random unsurfaced items shown in the app (and optionally a push notification). Update `last_surfaced_at`.
 - Archive, delete, edit note and tags.
 - "Related items" on an item page via vector neighbours.
@@ -101,6 +106,7 @@ Indexes: GIN on `search`, HNSW on `embedding`, btree on `created_at`.
 **Done when:** the digest shows older items and you can dismiss or archive them in one tap.
 
 ### Phase 5 — Migration (optional)
+
 - Import Google Keep via Google Takeout (JSON).
 - Import WhatsApp "export chat" (text file plus media) for the self-chat.
 - Dedupe by URL and content hash.

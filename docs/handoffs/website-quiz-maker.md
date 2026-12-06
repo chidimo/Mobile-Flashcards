@@ -47,7 +47,7 @@ Route `/applications/flashcards/make`, linked from a prominent button on the hom
 
 #### Prompt: "From a page I read"
 
-```text
+````text
 I've just read the page below. Turn it into a flashcard deck and generate it as a downloadable file named [topic-name].json (lowercase, hyphens).
 
 Make 25-30 cards that test understanding, not just recall. If the topic is technical, mix theory with code: about half the cards should show code ("what does this do?", "spot the bug", "which property or function?") and the rest should cover concepts and why things work.
@@ -56,17 +56,17 @@ File shape: {"id", "title", "passMark" (1-100), "questions": [{"id", "question",
 
 The page:
 [paste the page text here, or its link]
-```
+````
 
 #### Prompt: "From a conversation" (copy exactly; it is the app's own prompt)
 
-```text
+````text
 Turn what we've discussed into a flashcard deck and generate it as a downloadable file named [topic-name].json (lowercase, hyphens).
 
 Make 25-30 cards that test understanding, not just recall. If the topic is technical, mix theory with code: about half the cards should show code ("what does this do?", "spot the bug", "which property or function?") and the rest should cover concepts and why things work.
 
 File shape: {"id", "title", "passMark" (1-100), "questions": [{"id", "question", "answer", "hint" (optional)}]}. Valid JSON only. Every "id" is a unique UUID v4. "question", "answer" and "hint" are Markdown; put code in fenced blocks that name the language (```css, ```js).
-```
+````
 
 Keep both prompts in **one constants file** so they can be updated in one place. The "file shape" sentence must always match what the app accepts.
 
@@ -139,18 +139,18 @@ Rules the app enforces: `schemaVersion` must be exactly `1` (a file with a diffe
 
 The make page, the homepage and the privacy page share **one scoped theme that is different from the rest of the portfolio**: the app's own look (violet on near-black). Put the colours in CSS variables under a wrapper (for example `[data-theme="flashcards"]`) on these pages only, so nothing leaks to the rest of the site. Support dark (default) and light via `prefers-color-scheme`.
 
-| Token | Dark | Light |
-| --- | --- | --- |
-| Page background | `#0b0914` | `#f7f6fc` |
-| Card / surface | `#100e1d` | `#ffffff` |
-| Raised surface | `#1b1830` | `#f1edff` |
-| Border | `#2c2848` | `#e7e4f3` |
-| Primary (buttons, links) | `#7c5cff` | `#6a45f5` |
+| Token                        | Dark      | Light     |
+| ---------------------------- | --------- | --------- |
+| Page background              | `#0b0914` | `#f7f6fc` |
+| Card / surface               | `#100e1d` | `#ffffff` |
+| Raised surface               | `#1b1830` | `#f1edff` |
+| Border                       | `#2c2848` | `#e7e4f3` |
+| Primary (buttons, links)     | `#7c5cff` | `#6a45f5` |
 | Primary hover / text on dark | `#9a7fff` | `#5632d6` |
-| Text | `#f1edff` | `#17142b` |
-| Muted text | `#a9a3c9` | `#6b6785` |
-| Success | `#34d399` | `#059669` |
-| Error | `#f87171` | `#dc2626` |
+| Text                         | `#f1edff` | `#17142b` |
+| Muted text                   | `#a9a3c9` | `#6b6785` |
+| Success                      | `#34d399` | `#059669` |
+| Error                        | `#f87171` | `#dc2626` |
 
 Check contrast (WCAG AA) for text on every surface; adjust the muted text colours if needed. Rounded cards (about 16 px radius), generous spacing, the app icon at the top of the homepage (`assets/images/icon.png` in the app repo; the owner will supply it).
 
