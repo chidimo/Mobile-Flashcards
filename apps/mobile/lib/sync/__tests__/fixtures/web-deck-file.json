@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+  "title": "CSS Flexbox",
+  "passMark": 70,
+  "addedOn": "2026-12-07T10:00:00.000Z",
+  "updatedAt": "2026-12-07T10:00:00.000Z",
+  "questions": [
+    {
+      "id": "3d594650-3436-4c3b-8f0e-1a2b3c4d5e6f",
+      "question": "What does `gap` do in a flex container?",
+      "answer": "Adds space between flex items.",
+      "hint": "Think spacing.",
+      "updatedAt": "2026-12-07T10:00:00.000Z"
+    },
+    {
+      "id": "2c5ea4d4-9d54-4f8f-a1f5-5f3a1f6b6b11",
+      "question": "Which property centres items on the main axis?",
+      "answer": "`justify-content: center`",
+      "updatedAt": "2026-12-07T10:00:00.000Z"
+    }
+  ],
+  "scores": []
+}
