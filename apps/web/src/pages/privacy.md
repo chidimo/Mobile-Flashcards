@@ -28,7 +28,7 @@ In Settings you can connect Google Drive, Dropbox or OneDrive to sync your decks
 
 ## Web deck maker
 
-The [deck maker page](https://chidiorji.com/applications/flashcards/make) can send a deck you paste into your own Google Drive.
+The [deck maker page](/make) can send a deck you paste into your own Google Drive.
 
 - Signing in with Google happens in your browser. The access token is kept in memory only, is never stored, and is discarded when you close or reload the page or choose “Disconnect Google”.
 - The deck goes from your browser straight to the app’s hidden folder in your own Drive, using the same minimum permission as the app (`drive.appdata`).

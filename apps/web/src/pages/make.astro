@@ -1,0 +1,119 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { googleClientId } from "../lib/flashcards/config";
+import { pagePrompt } from "../lib/flashcards/prompts";
+---
+
+<Layout
+  title="Make a Mobile Flashcards deck from a page you read"
+  description="Turn something you read into a Mobile Flashcards deck with any AI chat, then send it to your phone through your own Google Drive."
+>
+  <h1>Make a deck from what you read</h1>
+  <p class="lead">
+    Copy a prompt, paste it into your AI chat with the page, then paste the
+    deck it gives you back here. Everything is checked in your browser. Back to
+    <a href="/">Mobile Flashcards</a>.
+  </p>
+
+  <section class="step">
+    <h2><span class="step-n">1.</span> Copy the prompt</h2>
+    <div class="tabs" role="tablist" aria-label="Prompt type">
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        id="tab-page"
+        data-tab="page"
+        aria-selected="true"
+        aria-controls="prompt-panel">From a page I read</button
+      >
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        id="tab-chat"
+        data-tab="chat"
+        aria-selected="false"
+        aria-controls="prompt-panel">From a conversation</button
+      >
+    </div>
+    <div id="prompt-panel" role="tabpanel" aria-labelledby="tab-page">
+      <pre class="prompt" id="prompt">{pagePrompt}</pre>
+    </div>
+    <button type="button" class="button" id="copy-prompt">Copy prompt</button>
+  </section>
+
+  <section class="step">
+    <h2><span class="step-n">2.</span> Paste it into your AI chat</h2>
+    <p class="muted">
+      Paste the page's text, or its link if your AI can open links. Ask it to
+      attach the result as a <code>.json</code> file or paste it in a code block.
+    </p>
+  </section>
+
+  <section class="step">
+    <h2><span class="step-n">3.</span> Paste the result here</h2>
+    <label for="deck-json">The AI's answer (JSON)</label>
+    <textarea
+      id="deck-json"
+      class="deck-json"
+      rows="10"
+      spellcheck="false"
+      placeholder={'{"title": "…", "passMark": 70, "questions": [ … ]}'}
+    ></textarea>
+    <input
+      id="deck-file"
+      class="sr-only"
+      type="file"
+      accept=".json,application/json"
+    />
+    <label for="deck-file" class="button button-line file-label"
+      >Choose file</label
+    >
+  </section>
+
+  <section class="step">
+    <h2><span class="step-n">4.</span> Preview and send</h2>
+    <div id="preview" class="muted">
+      <p>Your deck will show up here once you paste it.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="button" id="send" disabled>
+        Send to my app
+      </button>
+      <button type="button" class="button button-line" id="download" disabled>
+        Download .json
+      </button>
+      <button type="button" class="button button-line" id="copy-json" disabled>
+        Copy JSON
+      </button>
+    </div>
+    {
+      googleClientId ? (
+        <p class="muted small">
+          Sending signs you in with Google and saves the deck to the app's
+          hidden folder in your own Drive. Nothing is sent to the developer,
+          and the pasted text never leaves your browser.
+        </p>
+      ) : (
+        <p class="muted small">
+          Sending to Google Drive isn't switched on for this site yet. Download
+          or copy the JSON and import it in the app instead (menu, then Import
+          deck).
+        </p>
+      )
+    }
+    <div id="status" class="status" aria-live="polite"></div>
+    <button type="button" class="link-button" id="disconnect" hidden>
+      Disconnect Google
+    </button>
+  </section>
+
+  <noscript>
+    <p class="muted">This page needs JavaScript to check and send your deck.</p>
+  </noscript>
+</Layout>
+
+<script>
+  import "../scripts/make.ts";
+</script>

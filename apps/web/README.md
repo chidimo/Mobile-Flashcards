@@ -6,7 +6,7 @@ The public home page and privacy policy for the app, at https://flashcards.chidi
 yarn --cwd apps/web install
 yarn web:dev        # http://localhost:4321
 yarn web:build      # writes apps/web/dist
-yarn web:test       # checks the built pages (run after web:build)
+yarn web:test       # checks the built pages and the deck logic (run after web:build)
 yarn web:typecheck
 ```
 
@@ -14,6 +14,7 @@ yarn web:typecheck
 
 - `src/pages/index.astro`: the home page.
 - `src/pages/privacy.md`: the privacy policy (Markdown). Update the dates at the top when it changes.
+- `src/pages/make.astro`: the deck maker.
 - `src/pages/404.astro`: not found.
 - `public/`: images, favicon, `robots.txt` and `sitemap.xml` (add a page to the sitemap by hand).
 
@@ -27,5 +28,5 @@ yarn web:typecheck
 
 ## Notes
 
-- The "Make a deck" button on the home page links to the deck maker that still lives on the portfolio (`chidiorji.com/applications/flashcards/make`). Move it here when the tool is rebuilt.
+- `/make` is the deck maker: a prompt to copy, a box for the AI's JSON, and a button that signs in with Google (token in memory only) and saves the deck into the app's hidden Drive folder. The logic is in `src/lib/flashcards/` and the page script in `src/scripts/make.ts`. Add the site's origins (`https://flashcards.chidiorji.com`, and `http://localhost:4321` for development) as Authorized JavaScript origins on the Web OAuth client in Google Cloud. The Web client ID is public and set in `src/lib/flashcards/config.ts` (override with `PUBLIC_GOOGLE_WEB_CLIENT_ID`).
 - `package.json` pins `undici` with `resolutions` so installs work on Node 22.14 (the version the app builds use).

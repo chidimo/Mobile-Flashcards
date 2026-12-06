@@ -35,6 +35,50 @@ test("the privacy policy covers sync, deleting data and Google's Limited Use sta
   );
 });
 
+test("the deck maker is built, linked from the home page and the policy, and in the sitemap", () => {
+  const make = page("make.html");
+  assert.match(
+    make,
+    /<title>Make a Mobile Flashcards deck from a page you read<\/title>/,
+  );
+  assert.match(make, /id="deck-json"/);
+  assert.match(
+    make,
+    /I&#39;ve just read the page below|I've just read the page below/,
+  );
+  assert.match(
+    make,
+    /rel="canonical" href="https:\/\/flashcards\.chidiorji\.com\/make"/,
+  );
+  assert.match(
+    make,
+    /<script type="module" src="\/_astro\//,
+    "the page script is an external file",
+  );
+  assert.doesNotMatch(
+    make,
+    /<script>[^<]/,
+    "no inline scripts, so the CSP can stay strict",
+  );
+  assert.match(page("index.html"), /href="\/make"/);
+  assert.match(page("privacy.html"), /href="\/make"/);
+  assert.match(page("sitemap.xml"), /flashcards\.chidiorji\.com\/make</);
+});
+
+test("the CSP for /make allows exactly what Google sign-in and Drive need", () => {
+  const config = JSON.parse(
+    readFileSync(new URL("../vercel.json", import.meta.url), "utf8"),
+  );
+  const rule = config.headers.find((h) => h.source === "/make");
+  const csp = rule.headers.find(
+    (h) => h.key === "Content-Security-Policy",
+  ).value;
+  assert.match(csp, /script-src 'self' https:\/\/accounts\.google\.com/);
+  assert.match(csp, /connect-src [^;]*https:\/\/www\.googleapis\.com/);
+  assert.match(csp, /frame-src https:\/\/accounts\.google\.com/);
+  assert.match(csp, /frame-ancestors 'none'/);
+});
+
 test("there is a 404 page, a sitemap and a robots file", () => {
   assert.match(page("404.html"), /Page not found/);
   assert.match(page("sitemap.xml"), /flashcards\.chidiorji\.com\/privacy/);
@@ -45,7 +89,7 @@ test("there is a 404 page, a sitemap and a robots file", () => {
 });
 
 test("every image the pages use exists", () => {
-  for (const name of ["index.html", "privacy.html"]) {
+  for (const name of ["index.html", "privacy.html", "make.html"]) {
     const html = page(name);
     for (const [, src] of html.matchAll(
       /(?:src|href)="(\/[^"#?]+\.(?:png|jpg))"/g,
