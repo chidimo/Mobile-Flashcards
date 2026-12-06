@@ -3,6 +3,9 @@ import { ProviderDefinition, StorageProvider } from "../provider";
 import { createDropboxProvider } from "../providers/dropbox";
 import { createHttp } from "../providers/http";
 import { createOneDriveProvider } from "../providers/onedrive";
+import { createDriveProvider } from "../providers/drive";
+import { createGoogleSession } from "./google";
+import { nativeGoogle } from "./google-native";
 import { nativeCrypto, openAuth, secureTokenStore } from "./native";
 import { OAuthConfig } from "./oauth";
 import { createSession } from "./session";
@@ -84,3 +87,36 @@ export const oneDriveService = (clientId: string | undefined) =>
       scopes: ["Files.ReadWrite.AppFolder", "offline_access"],
     }),
   });
+
+/**
+ * Google Drive's hidden app folder, through the Google sign-in module. `webClientId` (from
+ * EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID) switches it on; iOS also needs EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID.
+ */
+export const driveService = (
+  webClientId: string | undefined,
+  iosClientId: string | undefined,
+): ProviderDefinition => {
+  const session = () =>
+    createGoogleSession(nativeGoogle, {
+      webClientId: webClientId ?? "",
+      iosClientId: iosClientId || undefined,
+    });
+  const providerFor = (s: ReturnType<typeof session>) =>
+    createDriveProvider(createHttp({ getToken: (force) => s.getToken(force) }));
+
+  return {
+    id: "drive",
+    label: "Google Drive",
+    isConfigured: () => !!webClientId,
+    async connect() {
+      const s = session();
+      await s.signIn();
+      return providerFor(s);
+    },
+    async restore() {
+      const s = session();
+      return (await s.restore()) ? providerFor(s) : null;
+    },
+    disconnect: () => session().signOut(),
+  };
+};

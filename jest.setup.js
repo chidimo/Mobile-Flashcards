@@ -8,3 +8,11 @@ jest.mock(
   "react-native-safe-area-context",
   () => require("react-native-safe-area-context/jest/mock").default,
 );
+
+// The real module needs its native binding; sync tests inject a fake port instead.
+jest.mock("@react-native-google-signin/google-signin", () => ({
+  GoogleSignin: {},
+  isErrorWithCode: () => false,
+  isSuccessResponse: () => false,
+  statusCodes: {},
+}));
