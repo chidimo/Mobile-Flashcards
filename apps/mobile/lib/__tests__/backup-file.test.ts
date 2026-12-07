@@ -3,7 +3,7 @@ import {
   backupFileName,
   backupToFileContent,
   mergeBackup,
-  parseBackupFile,
+  parseBackup,
 } from "../backup-file";
 
 jest.mock("expo-crypto", () => ({
@@ -40,7 +40,7 @@ describe("backup file", () => {
       exportedAt,
     );
 
-    const decks = parseBackupFile(text);
+    const { decks } = parseBackup(text);
 
     expect(decks.map((d) => d.title)).toEqual(["Spanish", "French"]);
     expect(decks[0].scores).toEqual([score]);
@@ -64,7 +64,7 @@ describe("backup file", () => {
       ],
     });
 
-    const [parsed] = parseBackupFile(text);
+    const [parsed] = parseBackup(text).decks;
 
     expect(parsed.id).toBe("00000000-0000-4000-8000-000000000099");
     expect(parsed.questions[0].id).toBe("00000000-0000-4000-8000-000000000099");
@@ -78,27 +78,78 @@ describe("backup file", () => {
       passMark: 70,
       questions: [],
     });
-    expect(() => parseBackupFile(singleDeck)).toThrow(
-      "isn't a Flashcards backup",
-    );
-    expect(() => parseBackupFile("{}")).toThrow("isn't a Flashcards backup");
+    expect(() => parseBackup(singleDeck)).toThrow("isn't a Flashcards backup");
+    expect(() => parseBackup("{}")).toThrow("isn't a Flashcards backup");
   });
 
   it("explains bad JSON and empty files", () => {
-    expect(() => parseBackupFile("{nope")).toThrow("isn't valid JSON");
-    expect(() => parseBackupFile("  ")).toThrow("nothing to import");
+    expect(() => parseBackup("{nope")).toThrow("isn't valid JSON");
+    expect(() => parseBackup("  ")).toThrow("nothing to import");
+  });
+});
+
+describe("saved items in a backup", () => {
+  const saved = {
+    groups: [{ id: "g1", name: "Read later" }],
+    items: [
+      {
+        id: "i1",
+        url: "https://a.com",
+        text: "",
+        title: "A",
+        description: null,
+        image: null,
+        siteName: "a.com",
+        groupId: "g1",
+        tags: ["css"],
+        createdAt: "2026-12-01T00:00:00.000Z",
+      },
+    ],
+  };
+
+  it("round-trips saved items and groups beside the decks", () => {
+    const text = backupToFileContent([], null, exportedAt, saved);
+    expect(JSON.parse(text).saved).toEqual(saved);
+    expect(parseBackup(text).saved).toEqual(saved);
+  });
+
+  it("leaves the key out when nothing is saved, and reads old files", () => {
+    const text = backupToFileContent([], null, exportedAt, {
+      items: [],
+      groups: [],
+    });
+    expect(JSON.parse(text)).not.toHaveProperty("saved");
+    expect(parseBackup(text).saved).toBeNull();
+  });
+
+  it("fills in what a looser file leaves out", () => {
+    const text = JSON.stringify({
+      type: "flashcards-backup",
+      version: 1,
+      decks: [],
+      someFutureKey: { a: 1 },
+      saved: { items: [{ id: "i1", url: "https://a.com" }] },
+    });
+    const { saved: read } = parseBackup(text);
+    expect(read?.items[0]).toMatchObject({
+      id: "i1",
+      tags: [],
+      groupId: null,
+      text: "",
+    });
+    expect(read?.groups).toEqual([]);
   });
 });
 
 describe("mergeBackup", () => {
   const now = new Date("2026-11-16T12:00:00Z");
-  const backup = parseBackupFile(
+  const backup = parseBackup(
     backupToFileContent(
       [deck(ID_A, "Spanish"), deck(ID_B, "French")],
       { [ID_B]: [score] },
       exportedAt,
     ),
-  );
+  ).decks;
 
   it("adds decks and their scores to an empty store", () => {
     const { next, added, skipped } = mergeBackup(

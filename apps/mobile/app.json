@@ -28,6 +28,10 @@
       "expo-font",
       "expo-web-browser",
       [
+        "expo-share-intent",
+        { "disableIOS": true, "androidIntentFilters": ["text/*"] }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/images/splash.png",

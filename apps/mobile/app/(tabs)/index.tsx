@@ -1,5 +1,5 @@
-import { DeckList } from "@/components/deck/deck-list";
+import { HomeScreen } from "@/components/home/home-screen";
 
 export default function Index() {
-  return <DeckList />;
+  return <HomeScreen />;
 }

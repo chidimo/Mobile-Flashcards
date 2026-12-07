@@ -15,19 +15,9 @@ type Item = {
 };
 
 const items: Item[] = [
-  { label: "Home", href: "/", path: "/", icon: "layers" },
-  {
-    label: "Add deck",
-    href: "/add-deck",
-    path: "/add-deck",
-    icon: "plus-circle",
-  },
-  {
-    label: "Import deck",
-    href: "/import-deck",
-    path: "/import-deck",
-    icon: "file",
-  },
+  { label: "Home", href: "/", path: "/", icon: "home" },
+  { label: "Quizzes", href: "/quizzes", path: "/quizzes", icon: "layers" },
+  { label: "Library", href: "/magpie", path: "/magpie", icon: "bookmark" },
   { label: "Search", href: "/search", path: "/search", icon: "search" },
   {
     label: "Archived",

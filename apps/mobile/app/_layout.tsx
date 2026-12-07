@@ -8,6 +8,8 @@ import { View } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { FlashProvider } from "@/context/app-context";
+import { useMagpieShareIntake } from "@/hooks/use-magpie-share-intake";
+import { MagpieProvider } from "@/context/magpie-context";
 import { SyncProvider } from "@/context/sync-context";
 import { NotifierWrapper } from "react-native-notifier";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -27,6 +29,7 @@ SplashScreen.preventAutoHideAsync();
 const AppShell = () => {
   const palette = usePalette();
   const { text, background } = useAppTheme();
+  useMagpieShareIntake();
 
   return (
     <View
@@ -59,6 +62,7 @@ const AppShell = () => {
             options={{ headerShown: false }}
             dangerouslySingular={(_, params) => String(params?.deckId)}
           />
+          <Drawer.Screen name="reader" options={{ headerTitle: "Reader" }} />
           <Drawer.Screen name="+not-found" options={{ headerShown: false }} />
         </Drawer>
         <UpdatePrompt />
@@ -87,9 +91,11 @@ export default function RootLayout() {
           <ThemeProvider>
             <FlashProvider>
               <SyncProvider>
-                <UpdateProvider>
-                  <AppShell />
-                </UpdateProvider>
+                <MagpieProvider>
+                  <UpdateProvider>
+                    <AppShell />
+                  </UpdateProvider>
+                </MagpieProvider>
               </SyncProvider>
             </FlashProvider>
           </ThemeProvider>

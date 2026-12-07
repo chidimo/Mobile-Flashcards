@@ -39,7 +39,7 @@ export const CreateDeck = () => {
   return (
     <Screen scroll>
       <PageTitle
-        title="Create deck"
+        title="New quiz"
         subtitle="Name your deck and set the score needed to pass."
       />
 

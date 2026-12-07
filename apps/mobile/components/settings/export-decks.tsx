@@ -1,17 +1,19 @@
 import { useFlash } from "@/context/app-context";
+import { useMagpie } from "@/context/magpie-context";
 import { backupFileName, backupToFileContent } from "@/lib/backup-file";
 import { shareJsonFile } from "@/lib/share-deck";
 import { Alert } from "react-native";
 import { ActionRow } from "../ui/action-row";
 
-/** Saves every deck (archived too) and its scores to one backup file. */
+/** Saves every deck (archived too), its scores and the saved links and notes to one backup file. */
 export const ExportDecks = () => {
   const { deckOfCards, archivedDecks, getScoresById } = useFlash();
+  const { store } = useMagpie();
 
   const exportAll = async () => {
     const decks = [...(deckOfCards ?? []), ...archivedDecks];
-    if (decks.length === 0) {
-      Alert.alert("Nothing to export", "Add a deck first.");
+    if (decks.length === 0 && store.items.length === 0) {
+      Alert.alert("Nothing to export", "Add a deck or save a link first.");
       return;
     }
     const now = new Date();
@@ -21,8 +23,8 @@ export const ExportDecks = () => {
     try {
       await shareJsonFile(
         backupFileName(now),
-        backupToFileContent(decks, scores, now),
-        "Save your decks",
+        backupToFileContent(decks, scores, now, store),
+        "Save your backup",
       );
     } catch (error: any) {
       Alert.alert(error.message);
@@ -32,8 +34,8 @@ export const ExportDecks = () => {
   return (
     <ActionRow
       icon="download"
-      label="Export all decks"
-      description="Save every deck and its scores to one file"
+      label="Export backup"
+      description="Save your decks, scores and Library to one file"
       onPress={() => void exportAll()}
     />
   );

@@ -18,7 +18,7 @@ export const DeckList = () => {
           icon="layers"
           title="Welcome to Flashcards"
           message="Create your first deck to start learning."
-          actionTitle="Add your first deck"
+          actionTitle="Make your first quiz"
           onAction={() => router.push("/add-deck")}
         />
       </Screen>
@@ -43,6 +43,10 @@ export const DeckList = () => {
             <PageTitle
               title="Your decks"
               subtitle={`${decks.length} ${decks.length === 1 ? "deck" : "decks"}`}
+              action={{
+                label: "New quiz",
+                onPress: () => router.push("/add-deck"),
+              }}
             />
             {decks.length > 1 ? (
               <Text className="pt-2 text-sm text-neutral-500 dark:text-neutral-400">

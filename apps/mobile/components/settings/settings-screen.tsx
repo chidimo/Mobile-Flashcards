@@ -11,6 +11,7 @@ import { ToggleRow } from "../ui/toggle-row";
 import { ExportDecks } from "./export-decks";
 import { ImportDecks } from "./import-decks";
 import { DeveloperLink } from "./developer-link";
+import { AiProviderSection } from "./ai-provider-section";
 import { SyncSection } from "./sync-section";
 
 const updateDescription = (status: string, version: string) => {
@@ -99,6 +100,8 @@ export const SettingsScreen = () => {
       </Card>
 
       <SyncSection />
+
+      <AiProviderSection />
 
       <Card className="gap-1 p-2">
         <ExportDecks />

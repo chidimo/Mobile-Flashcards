@@ -10,6 +10,9 @@ import { SettingsScreen } from "../settings-screen";
 jest.mock("@/components/settings/sync-section", () => ({
   SyncSection: () => null,
 }));
+jest.mock("@/components/settings/ai-provider-section", () => ({
+  AiProviderSection: () => null,
+}));
 jest.mock("@/components/settings/export-decks", () => ({
   ExportDecks: () => null,
 }));
