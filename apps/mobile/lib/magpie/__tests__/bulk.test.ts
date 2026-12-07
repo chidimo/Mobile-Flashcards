@@ -2,6 +2,11 @@ import { addBulk, parseBulk } from "../bulk";
 import { emptyStore } from "../types";
 
 describe("parseBulk", () => {
+  it("returns nothing for empty or blank text", () => {
+    expect(parseBulk("")).toEqual([]);
+    expect(parseBulk("  \n ")).toEqual([]);
+  });
+
   it("reads a CSV with a header, quotes, group and tags", () => {
     const csv =
       'url,note,group,tags\nhttps://a.com/x,"Good, short read",Reading,"ai;web"\nhttps://b.com,,,\n';

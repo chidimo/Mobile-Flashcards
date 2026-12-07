@@ -62,6 +62,7 @@ const COLUMNS: Record<string, "url" | "text" | "group" | "tags"> = {
 };
 
 const withColumns = (rows: string[][]): BulkRow[] | null => {
+  if (rows.length === 0) return null;
   const names = rows[0].map((c) => COLUMNS[c.trim().toLowerCase()]);
   if (!names.includes("url")) return null;
   return rows.slice(1).flatMap((cells) => {
