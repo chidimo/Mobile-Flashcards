@@ -1,4 +1,4 @@
-# Magpie lite: saved links and notes inside the app
+# Magpie lite: the Library, links and notes inside the app
 
 Created: 2026-12-07
 

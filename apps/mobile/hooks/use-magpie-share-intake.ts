@@ -5,7 +5,7 @@ import { Href, useRouter } from "expo-router";
 import { useShareIntent } from "expo-share-intent";
 import { useEffect } from "react";
 
-/** Text or a link shared to the app from another app's share sheet is saved to Saved. */
+/** Text or a link shared to the app from another app's share sheet is added to the Library. */
 export const useMagpieShareIntake = () => {
   const { save, isLoaded } = useMagpie();
   const router = useRouter();
@@ -21,7 +21,7 @@ export const useMagpieShareIntake = () => {
     resetShareIntent();
     if (!input) return;
     save(input);
-    showNotification("Saved", "Added to your saved links and notes.");
+    showNotification("Saved", "Added to your Library.");
     router.navigate("/magpie" as Href);
   }, [hasShareIntent, isLoaded, shareIntent, resetShareIntent, save, router]);
 };

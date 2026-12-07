@@ -10,7 +10,7 @@ import { TextField } from "../ui/text-field";
 const OTHER = "__other__";
 const defaultProvider: ProviderId = "openai";
 
-/** The provider, model and key used to make quizzes from saved pages. */
+/** The provider, model and key used to make quizzes from pages in your Library. */
 export const AiProviderSection = () => {
   const { llm, llmSettings, saveLlm, clearLlm } = useMagpie();
   const [provider, setProvider] = useState<ProviderId>(llmSettings.provider);
@@ -42,8 +42,8 @@ export const AiProviderSection = () => {
           AI provider
         </Text>
         <Text className="text-sm text-neutral-500 dark:text-neutral-400">
-          Used to make quizzes from saved pages. Your key stays on this device
-          and is sent only to the provider you pick.
+          Used to make quizzes from pages in your Library. Your key stays on
+          this device and is sent only to the provider you pick.
         </Text>
       </View>
       <Select

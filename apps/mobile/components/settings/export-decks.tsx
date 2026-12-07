@@ -35,7 +35,7 @@ export const ExportDecks = () => {
     <ActionRow
       icon="download"
       label="Export backup"
-      description="Save your decks, scores and saved links to one file"
+      description="Save your decks, scores and Library to one file"
       onPress={() => void exportAll()}
     />
   );

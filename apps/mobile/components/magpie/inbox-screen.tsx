@@ -153,7 +153,7 @@ export const InboxScreen = () => {
 
   return (
     <Screen>
-      <PageTitle title="Saved" subtitle="Links and notes to come back to" />
+      <PageTitle title="Library" subtitle="Links and notes to come back to" />
       <View className="gap-2">
         <TextInput
           accessibilityLabel="Paste a link or write a note"
@@ -225,7 +225,7 @@ export const InboxScreen = () => {
           message={
             store.items.length === 0
               ? "Paste a link or write a note above. Press and hold an item to add a group or tags."
-              : "No saved item matches this group and tag."
+              : "No item in your library matches this group and tag."
           }
         />
       ) : (

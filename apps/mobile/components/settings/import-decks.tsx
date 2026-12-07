@@ -16,7 +16,7 @@ const importMessage = (added: number, skipped: number, items: number) => {
   return `Added ${decks(added)}${links}. ${decks(skipped)} already here, left as they are.`;
 };
 
-/** Adds decks and saved items from a backup file; anything already here is left as it is. */
+/** Adds decks and Library items from a backup file; anything already here is left as it is. */
 export const ImportDecks = () => {
   const { importBackup } = useFlash();
   const { importSaved } = useMagpie();
@@ -41,7 +41,7 @@ export const ImportDecks = () => {
     <ActionRow
       icon="upload"
       label="Import backup"
-      description="Add decks and saved links from an exported file"
+      description="Add decks and your Library from an exported file"
       onPress={() => void importAll()}
     />
   );
