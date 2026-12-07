@@ -98,16 +98,22 @@ driveBtn.addEventListener("click", async () => {
       return;
     }
     for (const d of decks) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "button button-line";
-      b.textContent = `${d.title} (${d.questions.length})`;
-      b.addEventListener("click", () => {
+      const row = document.createElement("li");
+      row.className = "drive-deck";
+      const label = document.createElement("span");
+      label.className = "deck-title";
+      label.textContent = `${d.title} (${d.questions.length})`;
+      const take = document.createElement("button");
+      take.type = "button";
+      take.className = "button";
+      take.textContent = "Take quiz";
+      take.addEventListener("click", () => {
         deck = d;
         driveDecks.hidden = true;
         begin();
       });
-      driveDecks.append(b);
+      row.append(label, take);
+      driveDecks.append(row);
     }
     driveDecks.hidden = false;
   } catch (e) {

@@ -403,3 +403,17 @@ li + li {
 .quiz-answer {
   white-space: pre-wrap;
 }
+
+.drive-decks {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drive-deck {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
