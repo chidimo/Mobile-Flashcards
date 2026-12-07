@@ -1,18 +1,14 @@
 import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageTitle } from "@/components/ui/page-title";
 import { Pill } from "@/components/ui/pill";
 import { Screen } from "@/components/ui/screen";
 import { useMagpie } from "@/context/magpie-context";
-import { useClipboard } from "@/hooks/use-clipboard";
 import { useMakeQuiz } from "@/hooks/use-make-quiz";
-import { hasCsvHeader, parseBulk } from "@/lib/magpie/bulk";
-import { pickTextFile } from "@/lib/pick-text-file";
-import { showNotification } from "@/components/notifier";
 import { filterItems, itemTitle, tagCounts } from "@/lib/magpie/items";
 import { SavedItem } from "@/lib/magpie/types";
 import { cn } from "@/utils/cn";
+import Feather from "@react-native-vector-icons/feather";
 import { Href, useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -21,9 +17,9 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from "react-native";
+import { AddSheet } from "./add-sheet";
 import { ItemSheet } from "./item-sheet";
 
 const FilterChip = ({
@@ -123,11 +119,10 @@ const ItemCard = ({
 );
 
 export const InboxScreen = () => {
-  const { store, save, saveMany } = useMagpie();
-  const { fetchCopiedText } = useClipboard();
+  const { store } = useMagpie();
   const { makeQuizFromItem, isMaking } = useMakeQuiz();
   const router = useRouter();
-  const [draft, setDraft] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
   const [groupId, setGroupId] = useState<string | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const [menuItemId, setMenuItemId] = useState<string | null>(null);
@@ -136,42 +131,6 @@ export const InboxScreen = () => {
   const items = filterItems(store.items, { groupId, tag });
   const groupName = (id: string | null) =>
     store.groups.find((g) => g.id === id)?.name ?? null;
-
-  // More than one link in the draft (a pasted list or CSV) is saved as separate items.
-  const bulkRows = parseBulk(draft);
-  const isBulk =
-    bulkRows.length > 1 || (bulkRows.length === 1 && hasCsvHeader(draft));
-
-  const tellImported = ({
-    added,
-    skipped,
-  }: {
-    added: number;
-    skipped: number;
-  }) =>
-    showNotification(
-      added > 0 ? "Imported" : "Nothing new",
-      added > 0
-        ? `Added ${added} ${added === 1 ? "link" : "links"}${skipped > 0 ? `, skipped ${skipped} already here` : ""}.`
-        : "Every link in that is already in your Library.",
-    );
-
-  const saveDraft = () => {
-    if (isBulk) tellImported(saveMany(bulkRows));
-    else save(draft);
-    setDraft("");
-  };
-
-  const importFile = async () => {
-    const text = await pickTextFile();
-    if (text === null) return;
-    const rows = parseBulk(text);
-    if (rows.length === 0) {
-      showNotification("No links found", "That file has no links in it.");
-      return;
-    }
-    tellImported(saveMany(rows));
-  };
 
   const open = (item: SavedItem) => {
     if (item.url) {
@@ -187,42 +146,21 @@ export const InboxScreen = () => {
 
   return (
     <Screen>
-      <PageTitle title="Library" subtitle="Links and notes to come back to" />
-      <View className="gap-2">
-        <TextInput
-          accessibilityLabel="Paste a link or write a note"
-          placeholder="Paste a link, write a note, or paste a CSV of links"
-          placeholderTextColor="#9ca3af"
-          multiline
-          autoCapitalize="none"
-          autoCorrect={false}
-          value={draft}
-          onChangeText={setDraft}
-          className="max-h-32 min-h-14 rounded-xl border border-neutral-300 bg-white px-4 py-3 text-base text-neutral-900 dark:border-ink-700 dark:bg-ink-800 dark:text-white"
-        />
-        <View className="flex-row gap-2">
-          <Button
-            title="Paste"
-            variant="outline"
-            className="flex-1"
-            onPress={() => void fetchCopiedText(setDraft)}
-          />
-          <Button
-            title={
-              isBulk
-                ? `Save ${bulkRows.length} ${bulkRows.length === 1 ? "link" : "links"}`
-                : "Save"
-            }
-            className="flex-1"
-            disabled={!draft.trim()}
-            onPress={saveDraft}
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1">
+          <PageTitle
+            title="Library"
+            subtitle="Links and notes to come back to"
           />
         </View>
-        <Button
-          title="Import links from a file (CSV or text)"
-          variant="outline"
-          onPress={() => void importFile()}
-        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add to Library"
+          onPress={() => setIsAdding(true)}
+          className="h-11 w-11 items-center justify-center rounded-full bg-primary-600 active:opacity-70"
+        >
+          <Feather name="plus" size={22} color="#ffffff" />
+        </Pressable>
       </View>
 
       {store.groups.length > 0 || tags.length > 0 ? (
@@ -288,6 +226,7 @@ export const InboxScreen = () => {
         />
       )}
 
+      <AddSheet visible={isAdding} onClose={() => setIsAdding(false)} />
       <ItemSheet
         itemId={menuItemId}
         onClose={() => setMenuItemId(null)}
