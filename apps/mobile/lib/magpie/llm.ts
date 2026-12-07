@@ -12,12 +12,39 @@ export const providers: {
   id: ProviderId;
   label: string;
   defaultModel: string;
+  /** Suggestions for the dropdown; any other name can be typed. */
+  models: string[];
 }[] = [
-  { id: "openai", label: "OpenAI", defaultModel: "gpt-4o-mini" },
-  { id: "anthropic", label: "Anthropic", defaultModel: "claude-haiku-5-5" },
-  { id: "google", label: "Google", defaultModel: "gemini-2.0-flash" },
-  { id: "groq", label: "Groq", defaultModel: "llama-3.3-70b-versatile" },
-  { id: "custom", label: "Custom (OpenAI-compatible)", defaultModel: "" },
+  {
+    id: "openai",
+    label: "OpenAI",
+    defaultModel: "gpt-4o-mini",
+    models: ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-4.1"],
+  },
+  {
+    id: "anthropic",
+    label: "Anthropic",
+    defaultModel: "claude-haiku-5-5",
+    models: ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
+  },
+  {
+    id: "google",
+    label: "Google",
+    defaultModel: "gemini-2.0-flash",
+    models: ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-pro"],
+  },
+  {
+    id: "groq",
+    label: "Groq",
+    defaultModel: "llama-3.3-70b-versatile",
+    models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+  },
+  {
+    id: "custom",
+    label: "Custom (OpenAI-compatible)",
+    defaultModel: "",
+    models: [],
+  },
 ];
 
 const openAiUrls: Partial<Record<ProviderId, string>> = {

@@ -43,4 +43,31 @@ describe("AiProviderSection", () => {
       apiKey: "sk-test",
     });
   });
+
+  it("takes a typed model name when Other is chosen", async () => {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<AiProviderSection />);
+    });
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: "Model" }).props.onPress();
+    });
+    await act(async () => {
+      tree.root
+        .findByProps({ accessibilityLabel: "Other (type a name) option" })
+        .props.onPress();
+    });
+    await act(async () => {
+      tree.root
+        .findByProps({ accessibilityLabel: "Model name" })
+        .props.onChangeText("gpt-5-nano");
+    });
+    await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: "Save" }).props.onPress();
+    });
+
+    expect(mockSaveLlm).toHaveBeenLastCalledWith(
+      expect.objectContaining({ provider: "openai", model: "gpt-5-nano" }),
+    );
+  });
 });

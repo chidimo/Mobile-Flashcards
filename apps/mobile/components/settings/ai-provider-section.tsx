@@ -7,6 +7,7 @@ import { Card } from "../ui/card";
 import { Select } from "../ui/select";
 import { TextField } from "../ui/text-field";
 
+const OTHER = "__other__";
 const defaultProvider: ProviderId = "openai";
 
 /** The provider, model and key used to make quizzes from saved pages. */
@@ -18,9 +19,16 @@ export const AiProviderSection = () => {
   const [apiKey, setApiKey] = useState("");
   const [isReplacing, setIsReplacing] = useState(false);
 
+  const [isTypingModel, setIsTypingModel] = useState(false);
+  const suggestions = providers.find((p) => p.id === provider)?.models ?? [];
+  // Free text when the provider has no list, when "Other" is picked, or for a saved name not in the list.
+  const isTyping =
+    suggestions.length === 0 || isTypingModel || !suggestions.includes(model);
+
   const changeProvider = (next: ProviderId) => {
     setProvider(next);
     setModel(defaultModel(next));
+    setIsTypingModel(false);
   };
 
   // A saved key is never shown or edited; it can only be replaced or removed.
@@ -55,13 +63,34 @@ export const AiProviderSection = () => {
           onChangeText={setBaseUrl}
         />
       ) : null}
-      <TextField
-        label="Model"
-        autoCapitalize="none"
-        autoCorrect={false}
-        value={model}
-        onChangeText={setModel}
-      />
+      {suggestions.length > 0 ? (
+        <Select
+          label="Model"
+          value={isTyping ? OTHER : model}
+          onChange={(next) => {
+            if (next === OTHER) {
+              setIsTypingModel(true);
+              setModel("");
+            } else {
+              setIsTypingModel(false);
+              setModel(next);
+            }
+          }}
+          options={[
+            ...suggestions.map((m) => ({ value: m, label: m })),
+            { value: OTHER, label: "Other (type a name)" },
+          ]}
+        />
+      ) : null}
+      {isTyping ? (
+        <TextField
+          label={suggestions.length > 0 ? "Model name" : "Model"}
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={model}
+          onChangeText={setModel}
+        />
+      ) : null}
       {showKeyField ? (
         <TextField
           label="API key"
@@ -108,6 +137,7 @@ export const AiProviderSection = () => {
               clearLlm();
               setProvider(defaultProvider);
               setModel(defaultModel(defaultProvider));
+              setIsTypingModel(false);
               setBaseUrl("");
               setApiKey("");
               setIsReplacing(false);
