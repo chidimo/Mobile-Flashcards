@@ -31,7 +31,7 @@
       ]
     },
     {
-      "source": "/make",
+      "source": "/(make|quiz)",
       "headers": [
         {
           "key": "Content-Security-Policy",

@@ -12,6 +12,9 @@ import {
   type QuizState,
 } from "@flashcards/shared";
 
+import { googleClientId } from "../lib/flashcards/config";
+import { DriveError, listDecks } from "../lib/flashcards/drive";
+
 const byId = <T extends HTMLElement>(id: string) => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Missing #${id}`);
@@ -36,6 +39,9 @@ const headline = byId("result-headline");
 const detail = byId("result-detail");
 const retryBtn = byId<HTMLButtonElement>("retry");
 const restartBtn = byId<HTMLButtonElement>("restart");
+
+const driveBtn = byId<HTMLButtonElement>("drive-load");
+const driveDecks = byId("drive-decks");
 
 let deck: Deck | null = null;
 let state: QuizState | null = null;
@@ -92,6 +98,46 @@ const begin = () => {
   state = startQuiz(deck.questions, deck.passMark);
   render();
 };
+
+const say = (text: string, kind: "info" | "error") => {
+  setupStatus.className = `status status-${kind}`;
+  setupStatus.textContent = text;
+};
+
+driveBtn.addEventListener("click", async () => {
+  driveBtn.disabled = true;
+  driveDecks.replaceChildren();
+  driveDecks.hidden = true;
+  setupStatus.replaceChildren();
+  try {
+    const decks = await listDecks(googleClientId);
+    if (decks.length === 0) {
+      say("No quizzes found in your Drive folder yet.", "info");
+      return;
+    }
+    for (const d of decks) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "button button-line";
+      b.textContent = `${d.title} (${d.questions.length})`;
+      b.addEventListener("click", () => {
+        deck = d;
+        driveDecks.hidden = true;
+        begin();
+      });
+      driveDecks.append(b);
+    }
+    driveDecks.hidden = false;
+  } catch (e) {
+    if (e instanceof DriveError && e.kind === "cancelled") return;
+    say(
+      e instanceof DriveError ? e.message : "Couldn't load from Drive.",
+      "error",
+    );
+  } finally {
+    driveBtn.disabled = false;
+  }
+});
 
 textarea.addEventListener("input", readText);
 startBtn.addEventListener("click", begin);

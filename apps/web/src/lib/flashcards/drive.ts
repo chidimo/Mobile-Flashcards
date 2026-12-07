@@ -191,6 +191,61 @@ export const sendDeck = async (
   return { created: true };
 };
 
+export type DriveDeck = { id: string; deck: Deck };
+
+const toDeck = (raw: unknown): Deck | null => {
+  if (typeof raw !== "object" || raw === null) return null;
+  const f = raw as Record<string, unknown>;
+  if (f.deletedAt || f.isArchived === true) return null;
+  if (typeof f.id !== "string" || typeof f.title !== "string") return null;
+  if (!Array.isArray(f.questions)) return null;
+  const questions = f.questions.flatMap((q) => {
+    const c = q as Record<string, unknown>;
+    if (typeof c?.question !== "string" || typeof c?.answer !== "string")
+      return [];
+    return [
+      {
+        id: typeof c.id === "string" ? c.id : crypto.randomUUID(),
+        question: c.question,
+        answer: c.answer,
+        ...(typeof c.hint === "string" && c.hint ? { hint: c.hint } : {}),
+      },
+    ];
+  });
+  if (questions.length === 0) return null;
+  return {
+    id: f.id,
+    title: f.title,
+    passMark: typeof f.passMark === "number" ? f.passMark : 70,
+    questions,
+  };
+};
+
+/** Read the decks in the app folder. Deleted, archived and unreadable files are skipped. */
+export const listDecks = async (clientId: string): Promise<Deck[]> => {
+  if (!token) token = await requestToken(clientId);
+  const query = encodeURIComponent("name contains 'deck-'");
+  const found = await api(
+    `${FILES}?spaces=appDataFolder&q=${query}&pageSize=100&fields=files(id,name)`,
+  );
+  const { files = [] }: { files?: Array<{ id: string; name: string }> } =
+    await found.json();
+  const decks = await Promise.all(
+    files
+      .filter((f) => /^deck-.*\.json$/.test(f.name))
+      .map(async (f) => {
+        try {
+          return toDeck(await (await api(`${FILES}/${f.id}?alt=media`)).json());
+        } catch {
+          return null;
+        }
+      }),
+  );
+  return decks
+    .filter((d): d is Deck => d !== null)
+    .sort((a, b) => a.title.localeCompare(b.title));
+};
+
 export const disconnect = () => {
   const current = token;
   token = null;

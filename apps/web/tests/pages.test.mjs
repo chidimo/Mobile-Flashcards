@@ -103,11 +103,11 @@ test("the deck maker is built, linked from the home page and the policy, and in 
   assert.match(page("sitemap.xml"), /flashcards\.chidiorji\.com\/make</);
 });
 
-test("the CSP for /make allows exactly what Google sign-in and Drive need", () => {
+test("the CSP for /make and /quiz allows exactly what Google sign-in and Drive need", () => {
   const config = JSON.parse(
     readFileSync(new URL("../vercel.json", import.meta.url), "utf8"),
   );
-  const rule = config.headers.find((h) => h.source === "/make");
+  const rule = config.headers.find((h) => h.source === "/(make|quiz)");
   const csp = rule.headers.find(
     (h) => h.key === "Content-Security-Policy",
   ).value;
@@ -163,4 +163,9 @@ test("the quiz page is built and says it stores nothing", () => {
     /href="\/quiz"/,
     "linked from the home page",
   );
+});
+
+test("the quiz page can load decks from Google Drive", () => {
+  assert.match(page("quiz.html"), /id="drive-load"/);
+  assert.match(page("quiz.html"), /Load from Google Drive/);
 });
