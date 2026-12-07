@@ -8,7 +8,6 @@ const routes = [
   { name: "index", href: "/index" },
   { name: "quizzes", href: "/quizzes" },
   { name: "add-deck", href: "/add-deck" },
-  { name: "import-deck", href: "/import-deck" },
   { name: "magpie", href: "/magpie" },
   { name: "search", href: "/search" },
   { name: "archived", href: "/archived" },

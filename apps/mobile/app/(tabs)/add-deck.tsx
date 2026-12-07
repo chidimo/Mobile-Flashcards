@@ -1,5 +1,5 @@
-import { CreateDeck } from "@/components/deck/create-deck";
+import { AddDeckScreen } from "@/components/deck/add-deck-screen";
 
 export default function AddDeck() {
-  return <CreateDeck />;
+  return <AddDeckScreen />;
 }
