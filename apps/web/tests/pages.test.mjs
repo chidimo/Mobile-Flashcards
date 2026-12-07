@@ -158,4 +158,9 @@ test("the quiz page is built and says it stores nothing", () => {
   const html = page("quiz.html");
   assert.match(html, /<title>Take a Mobile Flashcards quiz/);
   assert.match(html, /Nothing is\s+uploaded or saved/);
+  assert.match(
+    page("index.html"),
+    /href="\/quiz"/,
+    "linked from the home page",
+  );
 });
