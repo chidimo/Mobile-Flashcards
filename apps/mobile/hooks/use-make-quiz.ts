@@ -43,7 +43,7 @@ export const useMakeQuiz = () => {
         "Quiz ready",
         `"${deck.title}" was added to your decks.`,
       );
-      router.navigate("/");
+      router.navigate("/quizzes");
     } catch (e) {
       Alert.alert(
         "Couldn't make the quiz",

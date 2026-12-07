@@ -15,7 +15,8 @@ type Item = {
 };
 
 const items: Item[] = [
-  { label: "Home", href: "/", path: "/", icon: "layers" },
+  { label: "Home", href: "/", path: "/", icon: "home" },
+  { label: "Quizzes", href: "/quizzes", path: "/quizzes", icon: "layers" },
   {
     label: "Add deck",
     href: "/add-deck",

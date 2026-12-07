@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 // Top-level screens are reached from the side drawer, so there's no tab bar here, only the routes.
 const routes = [
   { name: "index", href: "/index" },
+  { name: "quizzes", href: "/quizzes" },
   { name: "add-deck", href: "/add-deck" },
   { name: "import-deck", href: "/import-deck" },
   { name: "magpie", href: "/magpie" },
