@@ -50,6 +50,9 @@ jobs:
       - name: Test web pages
         run: yarn web:test
 
+      - name: Test shared code
+        run: yarn shared:test
+
       - name: Unused code and dependencies (knip)
         run: yarn knip
 

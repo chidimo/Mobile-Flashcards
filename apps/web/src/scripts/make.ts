@@ -1,17 +1,20 @@
 import { googleClientId } from "../lib/flashcards/config";
 import {
-  downloadName,
-  parseDeck,
-  toImportJson,
-  type ParseResult,
-} from "../lib/flashcards/deck";
-import {
   disconnect,
   DriveError,
   isSignedIn,
   sendDeck,
 } from "../lib/flashcards/drive";
-import { conversationPrompt, pagePrompt } from "@flashcards/shared";
+import {
+  conversationPrompt,
+  deckLink,
+  downloadName,
+  pagePrompt,
+  parseDeck,
+  readDeckFromHash,
+  toImportJson,
+  type ParseResult,
+} from "@flashcards/shared";
 
 const prompts = { page: pagePrompt, chat: conversationPrompt } as const;
 type PromptId = keyof typeof prompts;
@@ -26,6 +29,7 @@ const promptBox = byId<HTMLPreElement>("prompt");
 const panel = byId<HTMLElement>("prompt-panel");
 const copyPromptBtn = byId<HTMLButtonElement>("copy-prompt");
 const textarea = byId<HTMLTextAreaElement>("deck-json");
+const quizLink = byId<HTMLAnchorElement>("take-quiz");
 const fileInput = byId<HTMLInputElement>("deck-file");
 const preview = byId<HTMLElement>("preview");
 const sendBtn = byId<HTMLButtonElement>("send");
@@ -127,6 +131,9 @@ const refresh = () => {
   downloadBtn.disabled = !ready;
   copyJsonBtn.disabled = !ready;
   disconnectBtn.hidden = !isSignedIn();
+  const current = deck();
+  quizLink.hidden = current === null;
+  if (current) quizLink.href = deckLink("/quiz", toImportJson(current));
 };
 
 const readText = (text: string) => {
@@ -205,6 +212,19 @@ disconnectBtn.addEventListener("click", () => {
   say("info", "Disconnected from Google.");
   refresh();
 });
+
+// A link from the plugin carries a deck after the "#": fill the box with it, then drop it from the address.
+const linked = readDeckFromHash(location.hash);
+if (linked !== null) {
+  textarea.value = linked;
+  readText(linked);
+  history.replaceState(null, "", location.pathname);
+  if (deck())
+    say(
+      "info",
+      "Loaded the deck from the link. Check it, then press Send to my app.",
+    );
+}
 
 selectTab("page");
 refresh();

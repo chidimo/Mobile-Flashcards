@@ -1,0 +1,81 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Take a Mobile Flashcards quiz in your browser"
+  description="Quiz yourself in the browser on a deck from the deck maker or your Google Drive. Nothing is uploaded or stored.">
+  <h1>Take a quiz</h1>
+  <p class="lead">Load a quiz from your Google Drive. Nothing is uploaded or saved.</p>
+
+  <section id="setup" class="step">
+    <div class="actions">
+      <button type="button" class="button" id="drive-load">
+        Load from Google Drive
+      </button>
+      <a class="button button-line" href="/make">Make a deck</a>
+    </div>
+    <ul id="drive-decks" class="drive-decks" hidden></ul>
+    <div id="setup-status" class="status" aria-live="polite"></div>
+  </section>
+
+  <section id="quiz" class="step" hidden>
+    <div class="quiz-top">
+      <p class="deck-title" id="quiz-title"></p>
+      <button type="button" class="link-button" id="quit">Leave quiz</button>
+    </div>
+    <div
+      class="quiz-bar"
+      role="progressbar"
+      aria-label="Progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      id="quiz-bar">
+      <span id="quiz-bar-fill"></span>
+    </div>
+    <p class="muted" id="quiz-progress"></p>
+    <div class="quiz-card" id="quiz-card">
+      <p class="quiz-question" id="quiz-question"></p>
+      <p class="muted" id="quiz-hint" hidden></p>
+      <p class="quiz-answer" id="quiz-answer" hidden></p>
+    </div>
+    <div class="actions">
+      <button type="button" class="button" id="reveal">Show answer</button>
+      <button type="button" class="button" id="known" hidden>I knew it</button>
+      <button type="button" class="button button-line" id="missed" hidden>
+        I missed it
+      </button>
+    </div>
+    <p class="muted small quiz-keys">
+      Keys: Space shows the answer, then → if you knew it or ← if you missed it.
+    </p>
+  </section>
+
+  <section id="result" class="step" hidden>
+    <p class="deck-title" id="result-headline"></p>
+    <p id="result-detail"></p>
+    <div id="result-missed" hidden>
+      <p class="strong">Cards to review</p>
+      <ul class="missed-list" id="missed-list"></ul>
+    </div>
+    <div class="actions">
+      <button type="button" class="button" id="retry" hidden>
+        Retry the missed cards
+      </button>
+      <button type="button" class="button button-line" id="restart">
+        Take it again
+      </button>
+      <button type="button" class="button button-line" id="back">
+        Choose another quiz
+      </button>
+    </div>
+  </section>
+
+  <noscript>
+    <p class="muted">This page needs JavaScript to run the quiz.</p>
+  </noscript>
+</Layout>
+
+<script>
+  import "../scripts/quiz.ts";
+</script>

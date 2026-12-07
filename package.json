@@ -21,6 +21,7 @@
     "web:preview": "yarn --cwd apps/web preview",
     "web:typecheck": "yarn --cwd apps/web typecheck",
     "web:test": "yarn --cwd apps/web test",
+    "shared:test": "yarn --cwd packages/shared test",
     "knip": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

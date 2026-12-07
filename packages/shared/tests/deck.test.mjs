@@ -8,7 +8,7 @@ import {
   downloadName,
   isUuidV4,
   keepExistingState,
-} from "../src/lib/flashcards/deck.ts";
+} from "../src/deck.ts";
 
 const ID1 = "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d";
 const ID2 = "3d594650-3436-4c3b-8f0e-1a2b3c4d5e6f";
@@ -248,7 +248,7 @@ test("an unreadable existing file changes nothing", () => {
 test("the deck file matches the fixture the app's own tests read", async () => {
   const { readFileSync } = await import("node:fs");
   const fixturePath = new URL(
-    "../../mobile/lib/sync/__tests__/fixtures/web-deck-file.json",
+    "../../../apps/mobile/lib/sync/__tests__/fixtures/web-deck-file.json",
     import.meta.url,
   );
   const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
