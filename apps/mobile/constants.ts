@@ -13,3 +13,7 @@ export const syncRecordsKey = "syncRecords";
 export const syncProviderKey = "syncProvider";
 
 export const syncStatusKey = "syncStatus";
+
+export const magpieStoreKey = "magpieStore";
+
+export const llmSettingsKey = "llmSettings";

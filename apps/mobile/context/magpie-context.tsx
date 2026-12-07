@@ -1,0 +1,148 @@
+import { llmSettingsKey, magpieStoreKey } from "@/constants";
+import {
+  addGroup,
+  addItem,
+  applyMeta,
+  deleteGroup,
+  removeItem,
+  setItemGroup,
+  setItemTags,
+} from "@/lib/magpie/items";
+import { defaultModel, LlmConfig, ProviderId } from "@/lib/magpie/llm";
+import { fetchMetadata } from "@/lib/magpie/metadata";
+import { emptyStore, MagpieStore } from "@/lib/magpie/types";
+import { readFromStorage, setItemToStorage } from "@/lib/work-with-storage";
+import * as Crypto from "expo-crypto";
+import * as SecureStore from "expo-secure-store";
+import {
+  createContext,
+  PropsWithChildren,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+const API_KEY = "llmApiKey";
+
+type LlmSettings = { provider: ProviderId; model: string };
+
+type MagpieContext = {
+  store: MagpieStore;
+  isLoaded: boolean;
+  /** Saves a link or note, then fetches the link's preview in the background. */
+  save: (input: string) => void;
+  setGroup: (itemId: string, groupId: string | null) => void;
+  setTags: (itemId: string, tags: string[]) => void;
+  remove: (itemId: string) => void;
+  /** Adds a group and returns its id (null when the name is empty or taken). */
+  createGroup: (name: string) => string | null;
+  removeGroup: (groupId: string) => void;
+  /** The provider, model and key for quiz making, or null until all are set. */
+  llm: LlmConfig | null;
+  llmSettings: LlmSettings;
+  saveLlm: (provider: ProviderId, model: string, apiKey: string) => void;
+  clearLlmKey: () => void;
+};
+
+const Ctx = createContext<MagpieContext | null>(null);
+
+const defaultSettings: LlmSettings = {
+  provider: "openai",
+  model: defaultModel("openai"),
+};
+
+export function MagpieProvider({ children }: Readonly<PropsWithChildren>) {
+  const [apiKey, setApiKey] = useState("");
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [store, setStore] = useState<MagpieStore>(emptyStore);
+  const [llmSettings, setLlmSettings] = useState(defaultSettings);
+  // The latest store for async work, so a preview that arrives later never overwrites newer edits.
+  const storeRef = useRef(store);
+
+  useEffect(() => {
+    void (async () => {
+      const saved = await readFromStorage<MagpieStore>(magpieStoreKey);
+      if (saved) {
+        storeRef.current = saved;
+        setStore(saved);
+      }
+      const settings = await readFromStorage<LlmSettings>(llmSettingsKey);
+      if (settings) setLlmSettings(settings);
+      setApiKey((await SecureStore.getItemAsync(API_KEY)) ?? "");
+      setIsLoaded(true);
+    })();
+  }, []);
+
+  const commit = (next: MagpieStore) => {
+    storeRef.current = next;
+    setStore(next);
+    void setItemToStorage(next, magpieStoreKey);
+  };
+
+  const value = useMemo<MagpieContext>(
+    () => ({
+      store,
+      isLoaded,
+      save(input) {
+        const id = Crypto.randomUUID();
+        const next = addItem(
+          storeRef.current,
+          input,
+          id,
+          new Date().toISOString(),
+        );
+        if (next === storeRef.current) return;
+        commit(next);
+        const url = next.items.find((item) => item.id === id)?.url;
+        if (!url) return;
+        void fetchMetadata(url).then((meta) => {
+          if (meta) commit(applyMeta(storeRef.current, id, meta));
+        });
+      },
+      setGroup: (itemId, groupId) =>
+        commit(setItemGroup(storeRef.current, itemId, groupId)),
+      setTags: (itemId, tags) =>
+        commit(setItemTags(storeRef.current, itemId, tags)),
+      remove: (itemId) => commit(removeItem(storeRef.current, itemId)),
+      createGroup(name) {
+        const id = Crypto.randomUUID();
+        const next = addGroup(storeRef.current, name, id);
+        if (next === storeRef.current) return null;
+        commit(next);
+        return id;
+      },
+      removeGroup: (groupId) => commit(deleteGroup(storeRef.current, groupId)),
+      llm: apiKey ? { ...llmSettings, apiKey } : null,
+      llmSettings,
+      saveLlm(provider, model, key) {
+        const settings = {
+          provider,
+          model: model.trim() || defaultModel(provider),
+        };
+        setLlmSettings(settings);
+        void setItemToStorage(settings, llmSettingsKey);
+        const trimmed = key.trim();
+        if (trimmed) {
+          setApiKey(trimmed);
+          void SecureStore.setItemAsync(API_KEY, trimmed);
+        }
+      },
+      clearLlmKey() {
+        setApiKey("");
+        void SecureStore.deleteItemAsync(API_KEY);
+      },
+    }),
+    // commit only uses a ref and setters
+    [store, isLoaded, llmSettings, apiKey],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export const useMagpie = () => {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useMagpie must be used inside MagpieProvider");
+  return ctx;
+};
