@@ -1,4 +1,5 @@
 import { parseDeck, type Deck } from "@flashcards/shared";
+import { randomUUID } from "expo-crypto";
 import { askModel, LlmConfig, LlmError } from "./llm";
 
 // The page text is cut here so a long article doesn't blow the model's limit.
@@ -29,7 +30,7 @@ export const makeDeckFromPage = async (
     quizUserPrompt(page.title, page.text),
     fetcher,
   );
-  const result = parseDeck(answer);
+  const result = parseDeck(answer, randomUUID);
   if (!result.ok) {
     throw new LlmError(
       `The answer wasn't a usable deck: ${result.errors.join(" ")}`,
