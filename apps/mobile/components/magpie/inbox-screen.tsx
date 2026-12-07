@@ -7,6 +7,9 @@ import { Screen } from "@/components/ui/screen";
 import { useMagpie } from "@/context/magpie-context";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { useMakeQuiz } from "@/hooks/use-make-quiz";
+import { parseBulk } from "@/lib/magpie/bulk";
+import { pickTextFile } from "@/lib/pick-text-file";
+import { showNotification } from "@/components/notifier";
 import { filterItems, itemTitle, tagCounts } from "@/lib/magpie/items";
 import { SavedItem } from "@/lib/magpie/types";
 import { cn } from "@/utils/cn";
@@ -120,7 +123,7 @@ const ItemCard = ({
 );
 
 export const InboxScreen = () => {
-  const { store, save } = useMagpie();
+  const { store, save, saveMany } = useMagpie();
   const { fetchCopiedText } = useClipboard();
   const { makeQuizFromItem, isMaking } = useMakeQuiz();
   const router = useRouter();
@@ -134,9 +137,39 @@ export const InboxScreen = () => {
   const groupName = (id: string | null) =>
     store.groups.find((g) => g.id === id)?.name ?? null;
 
+  // More than one link in the draft (a pasted list or CSV) is saved as separate items.
+  const bulkRows = parseBulk(draft);
+  const isBulk = bulkRows.length > 1;
+
+  const tellImported = ({
+    added,
+    skipped,
+  }: {
+    added: number;
+    skipped: number;
+  }) =>
+    showNotification(
+      added > 0 ? "Imported" : "Nothing new",
+      added > 0
+        ? `Added ${added} ${added === 1 ? "link" : "links"}${skipped > 0 ? `, skipped ${skipped} already here` : ""}.`
+        : "Every link in that is already in your Library.",
+    );
+
   const saveDraft = () => {
-    save(draft);
+    if (isBulk) tellImported(saveMany(bulkRows));
+    else save(draft);
     setDraft("");
+  };
+
+  const importFile = async () => {
+    const text = await pickTextFile();
+    if (text === null) return;
+    const rows = parseBulk(text);
+    if (rows.length === 0) {
+      showNotification("No links found", "That file has no links in it.");
+      return;
+    }
+    tellImported(saveMany(rows));
   };
 
   const open = (item: SavedItem) => {
@@ -174,12 +207,17 @@ export const InboxScreen = () => {
             onPress={() => void fetchCopiedText(setDraft)}
           />
           <Button
-            title="Save"
+            title={isBulk ? `Save ${bulkRows.length} links` : "Save"}
             className="flex-1"
             disabled={!draft.trim()}
             onPress={saveDraft}
           />
         </View>
+        <Button
+          title="Import links from a file (CSV or text)"
+          variant="outline"
+          onPress={() => void importFile()}
+        />
       </View>
 
       {store.groups.length > 0 || tags.length > 0 ? (

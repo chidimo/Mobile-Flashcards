@@ -1,5 +1,6 @@
 import { llmSettingsKey, magpieStoreKey } from "@/constants";
 import { mergeSaved } from "@/lib/magpie/backup";
+import { addBulk, BulkRow } from "@/lib/magpie/bulk";
 import {
   addGroup,
   addItem,
@@ -38,6 +39,8 @@ type MagpieContext = {
   isLoaded: boolean;
   /** Saves a link or note, then fetches the link's preview in the background. */
   save: (input: string) => void;
+  /** Saves many links at once (from a CSV or a chat export); returns how many were new. */
+  saveMany: (rows: BulkRow[]) => { added: number; skipped: number };
   setGroup: (itemId: string, groupId: string | null) => void;
   setTags: (itemId: string, tags: string[]) => void;
   remove: (itemId: string) => void;
@@ -94,6 +97,18 @@ export function MagpieProvider({ children }: Readonly<PropsWithChildren>) {
     void setItemToStorage(next, magpieStoreKey);
   };
 
+  // Previews load a few at a time so a big import doesn't open hundreds of requests at once.
+  const loadPreviews = async (links: { id: string; url: string }[]) => {
+    const queue = [...links];
+    const worker = async () => {
+      for (let link = queue.shift(); link; link = queue.shift()) {
+        const meta = await fetchMetadata(link.url);
+        if (meta) commit(applyMeta(storeRef.current, link.id, meta));
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+  };
+
   const value = useMemo<MagpieContext>(
     () => ({
       store,
@@ -113,6 +128,22 @@ export function MagpieProvider({ children }: Readonly<PropsWithChildren>) {
         void fetchMetadata(url).then((meta) => {
           if (meta) commit(applyMeta(storeRef.current, id, meta));
         });
+      },
+      saveMany(rows) {
+        const { next, added, skipped } = addBulk(
+          storeRef.current,
+          rows,
+          Crypto.randomUUID,
+          new Date().toISOString(),
+        );
+        if (added.length === 0) return { added: 0, skipped };
+        commit(next);
+        void loadPreviews(
+          added.flatMap((item) =>
+            item.url ? [{ id: item.id, url: item.url }] : [],
+          ),
+        );
+        return { added: added.length, skipped };
       },
       setGroup: (itemId, groupId) =>
         commit(setItemGroup(storeRef.current, itemId, groupId)),
