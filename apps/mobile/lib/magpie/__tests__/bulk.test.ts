@@ -1,4 +1,4 @@
-import { addBulk, parseBulk } from "../bulk";
+import { addBulk, hasCsvHeader, parseBulk } from "../bulk";
 import { emptyStore } from "../types";
 
 describe("parseBulk", () => {
@@ -38,6 +38,14 @@ describe("parseBulk", () => {
     expect(parseBulk("https://a.com\nhttps://b.com").map((r) => r.url)).toEqual(
       ["https://a.com", "https://b.com"],
     );
+  });
+});
+
+describe("hasCsvHeader", () => {
+  it("spots a CSV with a url column, even with one row", () => {
+    expect(hasCsvHeader("url,note\nhttps://a.com,hi")).toBe(true);
+    expect(hasCsvHeader("https://a.com some note")).toBe(false);
+    expect(hasCsvHeader("")).toBe(false);
   });
 });
 

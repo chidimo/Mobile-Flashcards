@@ -105,6 +105,15 @@ const fromLines = (text: string): BulkRow[] =>
     }));
   });
 
+/** True when the text is a CSV with a url column, even if it has only one row. */
+export const hasCsvHeader = (text: string) => {
+  const rows = readCsv(text);
+  return (
+    rows.length > 0 &&
+    rows[0].some((c) => COLUMNS[c.trim().toLowerCase()] === "url")
+  );
+};
+
 /** Reads pasted text or a file as many links: a CSV with a url column (and optional note, group, tags), or any text with links in it. */
 export const parseBulk = (text: string): BulkRow[] =>
   withColumns(readCsv(text)) ?? fromLines(text);

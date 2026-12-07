@@ -7,7 +7,7 @@ import { Screen } from "@/components/ui/screen";
 import { useMagpie } from "@/context/magpie-context";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { useMakeQuiz } from "@/hooks/use-make-quiz";
-import { parseBulk } from "@/lib/magpie/bulk";
+import { hasCsvHeader, parseBulk } from "@/lib/magpie/bulk";
 import { pickTextFile } from "@/lib/pick-text-file";
 import { showNotification } from "@/components/notifier";
 import { filterItems, itemTitle, tagCounts } from "@/lib/magpie/items";
@@ -41,7 +41,7 @@ const FilterChip = ({
     accessibilityState={{ selected: active }}
     onPress={onPress}
     className={cn(
-      "rounded-full border px-3 py-1.5 active:opacity-70",
+      "shrink-0 rounded-full border px-3 py-2 active:opacity-70",
       active
         ? "border-primary-600 bg-primary-600"
         : "border-neutral-300 dark:border-ink-700",
@@ -139,7 +139,8 @@ export const InboxScreen = () => {
 
   // More than one link in the draft (a pasted list or CSV) is saved as separate items.
   const bulkRows = parseBulk(draft);
-  const isBulk = bulkRows.length > 1;
+  const isBulk =
+    bulkRows.length > 1 || (bulkRows.length === 1 && hasCsvHeader(draft));
 
   const tellImported = ({
     added,
@@ -190,7 +191,7 @@ export const InboxScreen = () => {
       <View className="gap-2">
         <TextInput
           accessibilityLabel="Paste a link or write a note"
-          placeholder="Paste a link or write a note"
+          placeholder="Paste a link, write a note, or paste a CSV of links"
           placeholderTextColor="#9ca3af"
           multiline
           autoCapitalize="none"
@@ -207,7 +208,11 @@ export const InboxScreen = () => {
             onPress={() => void fetchCopiedText(setDraft)}
           />
           <Button
-            title={isBulk ? `Save ${bulkRows.length} links` : "Save"}
+            title={
+              isBulk
+                ? `Save ${bulkRows.length} ${bulkRows.length === 1 ? "link" : "links"}`
+                : "Save"
+            }
             className="flex-1"
             disabled={!draft.trim()}
             onPress={saveDraft}
@@ -225,7 +230,7 @@ export const InboxScreen = () => {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerClassName="gap-2"
-          className="max-h-10 grow-0"
+          className="shrink-0 grow-0"
         >
           <FilterChip
             label="All"
