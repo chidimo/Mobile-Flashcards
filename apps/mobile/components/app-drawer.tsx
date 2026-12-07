@@ -18,7 +18,7 @@ const items: Item[] = [
   { label: "Home", href: "/", path: "/", icon: "home" },
   { label: "Quizzes", href: "/quizzes", path: "/quizzes", icon: "layers" },
   {
-    label: "Add deck",
+    label: "New quiz",
     href: "/add-deck",
     path: "/add-deck",
     icon: "plus-circle",

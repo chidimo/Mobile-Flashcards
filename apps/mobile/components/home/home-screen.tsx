@@ -43,7 +43,7 @@ export const HomeScreen = () => {
           icon="layers"
           title="Welcome to Flashcards"
           message="Create a deck to start learning, or save a link to your Library."
-          actionTitle="Add your first deck"
+          actionTitle="Make your first quiz"
           onAction={() => go("/add-deck")}
         />
       </Screen>

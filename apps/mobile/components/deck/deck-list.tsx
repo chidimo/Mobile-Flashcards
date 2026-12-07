@@ -18,7 +18,7 @@ export const DeckList = () => {
           icon="layers"
           title="Welcome to Flashcards"
           message="Create your first deck to start learning."
-          actionTitle="Add your first deck"
+          actionTitle="Make your first quiz"
           onAction={() => router.push("/add-deck")}
         />
       </Screen>

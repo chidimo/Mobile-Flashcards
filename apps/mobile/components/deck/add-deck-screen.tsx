@@ -15,7 +15,7 @@ const modes: { value: Mode; label: string }[] = [
   { value: "paste", label: "Paste" },
 ];
 
-/** One place to add a deck: write it, or import it from a file or the clipboard. */
+/** One place to make a new quiz (a deck): write it, or import it from a file or the clipboard. */
 export const AddDeckScreen = () => {
   const [mode, setMode] = useState<Mode>("write");
   const hidden = (m: Mode) =>
