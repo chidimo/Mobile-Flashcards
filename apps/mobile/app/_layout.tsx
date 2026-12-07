@@ -8,6 +8,7 @@ import { View } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { FlashProvider } from "@/context/app-context";
+import { useMagpieShareIntake } from "@/hooks/use-magpie-share-intake";
 import { MagpieProvider } from "@/context/magpie-context";
 import { SyncProvider } from "@/context/sync-context";
 import { NotifierWrapper } from "react-native-notifier";
@@ -28,6 +29,7 @@ SplashScreen.preventAutoHideAsync();
 const AppShell = () => {
   const palette = usePalette();
   const { text, background } = useAppTheme();
+  useMagpieShareIntake();
 
   return (
     <View

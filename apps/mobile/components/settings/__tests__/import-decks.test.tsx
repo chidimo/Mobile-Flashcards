@@ -5,6 +5,7 @@ import { ImportDecks } from "../import-decks";
 
 const mockPick = jest.fn();
 const mockImport = jest.fn();
+const mockImportSaved = jest.fn();
 const mockNotify = jest.fn();
 
 jest.mock("@react-native-vector-icons/feather", () => () => null);
@@ -13,6 +14,11 @@ jest.mock("../../notifier", () => ({
 }));
 jest.mock("@/lib/pick-text-file", () => ({
   pickTextFile: () => mockPick(),
+}));
+jest.mock("@/context/magpie-context", () => ({
+  useMagpie: () => ({
+    importSaved: (...args: unknown[]) => mockImportSaved(...args),
+  }),
 }));
 jest.mock("@/context/app-context", () => ({
   useFlash: () => ({
@@ -39,7 +45,9 @@ const backupText = JSON.stringify({
 });
 
 beforeEach(() => {
-  [mockPick, mockImport, mockNotify].forEach((m) => m.mockReset());
+  [mockPick, mockImport, mockImportSaved, mockNotify].forEach((m) =>
+    m.mockReset(),
+  );
   jest.spyOn(Alert, "alert").mockImplementation(() => {});
 });
 afterEach(() => jest.restoreAllMocks());
@@ -50,7 +58,7 @@ describe("ImportDecks", () => {
     mockImport.mockReturnValue({ added: 1, skipped: 0 });
     const byLabel = render();
 
-    await act(async () => byLabel("Import decks").props.onPress());
+    await act(async () => byLabel("Import backup").props.onPress());
 
     expect(mockImport.mock.calls[0][0][0].title).toBe("Spanish");
     expect(mockNotify).toHaveBeenCalledWith("Success", "Added 1 deck.");
@@ -61,11 +69,11 @@ describe("ImportDecks", () => {
     mockImport.mockReturnValue({ added: 0, skipped: 1 });
     const byLabel = render();
 
-    await act(async () => byLabel("Import decks").props.onPress());
+    await act(async () => byLabel("Import backup").props.onPress());
 
     expect(mockNotify).toHaveBeenCalledWith(
       "Nothing new",
-      "Every deck in that file is already here.",
+      "Everything in that file is already here.",
     );
   });
 
@@ -73,7 +81,7 @@ describe("ImportDecks", () => {
     mockPick.mockResolvedValue(null);
     const byLabel = render();
 
-    await act(async () => byLabel("Import decks").props.onPress());
+    await act(async () => byLabel("Import backup").props.onPress());
 
     expect(mockImport).not.toHaveBeenCalled();
     expect(Alert.alert).not.toHaveBeenCalled();
@@ -83,12 +91,34 @@ describe("ImportDecks", () => {
     mockPick.mockResolvedValue('{"title":"just a deck"}');
     const byLabel = render();
 
-    await act(async () => byLabel("Import decks").props.onPress());
+    await act(async () => byLabel("Import backup").props.onPress());
 
     expect(mockImport).not.toHaveBeenCalled();
     expect(Alert.alert).toHaveBeenCalledWith(
       "Couldn't import",
       expect.stringContaining("isn't a Flashcards backup"),
+    );
+  });
+
+  it("adds saved items from the file and says so", async () => {
+    mockPick.mockResolvedValue(
+      JSON.stringify({
+        type: "flashcards-backup",
+        version: 1,
+        decks: [],
+        saved: { items: [{ id: "i1", url: "https://a.com" }], groups: [] },
+      }),
+    );
+    mockImport.mockReturnValue({ added: 0, skipped: 0 });
+    mockImportSaved.mockReturnValue({ addedItems: 1, addedGroups: 0 });
+    const byLabel = render();
+
+    await act(async () => byLabel("Import backup").props.onPress());
+
+    expect(mockImportSaved).toHaveBeenCalledTimes(1);
+    expect(mockNotify).toHaveBeenCalledWith(
+      "Success",
+      "Added 0 decks and 1 saved item.",
     );
   });
 });

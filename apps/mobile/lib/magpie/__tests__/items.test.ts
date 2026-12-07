@@ -11,6 +11,7 @@ import {
   setItemTags,
   tagCounts,
 } from "../items";
+import { mergeSaved } from "../backup";
 import { emptyStore } from "../types";
 
 const NOW = "2026-12-07T10:00:00.000Z";
@@ -89,5 +90,42 @@ describe("items", () => {
     const s = addItem(emptyStore, "https://a.com", "1", NOW);
     expect(itemTitle(s.items[0])).toBe("https://a.com");
     expect(removeItem(s, "1").items).toEqual([]);
+  });
+});
+
+describe("mergeSaved", () => {
+  const item = (id: string, groupId: string | null = null) => ({
+    id,
+    url: null,
+    text: id,
+    title: null,
+    description: null,
+    image: null,
+    siteName: null,
+    groupId,
+    tags: [],
+    createdAt: NOW,
+  });
+
+  it("adds new items, skips known ids and reuses a group with the same name", () => {
+    const here = {
+      groups: [{ id: "g-here", name: "Recipes" }],
+      items: [item("a")],
+    };
+    const incoming = {
+      groups: [
+        { id: "g-file", name: "recipes" },
+        { id: "g-new", name: "Work" },
+      ],
+      items: [item("a"), item("b", "g-file"), item("c", "g-new")],
+    };
+    const { next, addedItems, addedGroups } = mergeSaved(here, incoming);
+    expect(addedItems).toBe(2);
+    expect(addedGroups).toBe(1);
+    expect(next.items.map((i) => [i.id, i.groupId])).toEqual([
+      ["a", null],
+      ["b", "g-here"],
+      ["c", "g-new"],
+    ]);
   });
 });

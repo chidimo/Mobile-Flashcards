@@ -1,6 +1,12 @@
-export type ProviderId = "openai" | "anthropic" | "google";
+export type ProviderId = "openai" | "anthropic" | "google" | "groq" | "custom";
 
-export type LlmConfig = { provider: ProviderId; model: string; apiKey: string };
+export type LlmConfig = {
+  provider: ProviderId;
+  model: string;
+  apiKey: string;
+  /** Only for "custom": the root of an OpenAI-compatible API. */
+  baseUrl?: string;
+};
 
 export const providers: {
   id: ProviderId;
@@ -10,7 +16,14 @@ export const providers: {
   { id: "openai", label: "OpenAI", defaultModel: "gpt-4o-mini" },
   { id: "anthropic", label: "Anthropic", defaultModel: "claude-haiku-5-5" },
   { id: "google", label: "Google", defaultModel: "gemini-2.0-flash" },
+  { id: "groq", label: "Groq", defaultModel: "llama-3.3-70b-versatile" },
+  { id: "custom", label: "Custom (OpenAI-compatible)", defaultModel: "" },
 ];
+
+const openAiUrls: Partial<Record<ProviderId, string>> = {
+  openai: "https://api.openai.com/v1",
+  groq: "https://api.groq.com/openai/v1",
+};
 
 export const defaultModel = (provider: ProviderId) =>
   providers.find((p) => p.id === provider)?.defaultModel ?? "";
@@ -19,7 +32,7 @@ type Request = { url: string; init: RequestInit };
 
 /** The HTTP request that asks one provider one question. */
 export const buildRequest = (
-  { provider, model, apiKey }: LlmConfig,
+  { provider, model, apiKey, baseUrl }: LlmConfig,
   system: string,
   user: string,
 ): Request => {
@@ -58,7 +71,7 @@ export const buildRequest = (
     };
   }
   return {
-    url: "https://api.openai.com/v1/chat/completions",
+    url: `${(openAiUrls[provider] ?? baseUrl ?? "").replace(/\/+$/, "")}/chat/completions`,
     init: {
       method: "POST",
       headers: { ...json, Authorization: `Bearer ${apiKey}` },

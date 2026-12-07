@@ -1163,7 +1163,7 @@
   dependencies:
     node-forge "^1.4.0"
 
-"@expo/config-plugins@^58.0.14", "@expo/config-plugins@~58.0.14":
+"@expo/config-plugins@^58.0.14", "@expo/config-plugins@~58.0.14", "@expo/config-plugins@~58.0.9":
   version "58.0.14"
   resolved "https://registry.yarnpkg.com/@expo/config-plugins/-/config-plugins-58.0.14.tgz#0b8fd64240a8a724820993f347c03418ed058e06"
   integrity sha512-2R96Wy16bE3tty+LibRcYQf/0EuX1UvlmdlQfcsE1YuGiBzjAAX0pUATzys+J8+V7iSmohRITAWNOrjR/42yFQ==
@@ -4396,7 +4396,7 @@ expo-clipboard@~58.0.4:
   resolved "https://registry.yarnpkg.com/expo-clipboard/-/expo-clipboard-58.0.4.tgz#0e26322b86bd66bac3bc2556c0d54a5259cff46a"
   integrity sha512-b2eEJMwdWXLTrmrkg/otsmL2OV6s9D90tytSNBsY87UswrWf6JwxcB2OaWegyUWD9XnvtBVNeVK7lej0zZh+5A==
 
-expo-constants@~58.0.16:
+expo-constants@~58.0.12, expo-constants@~58.0.16:
   version "58.0.16"
   resolved "https://registry.yarnpkg.com/expo-constants/-/expo-constants-58.0.16.tgz#8a9a3290752dda7fec501f3e5c1bb752e9a72aa9"
   integrity sha512-sVETnE1ktBMclc2Ve3qNrHhOCCio75a9JdghnJYGbqblmKfrrfE+lO9K4g9kNtmslIBLTK9Dyty6PbubkXs3Yw==
@@ -4471,7 +4471,7 @@ expo-keep-awake@~58.0.4:
   resolved "https://registry.yarnpkg.com/expo-keep-awake/-/expo-keep-awake-58.0.4.tgz#2e184c222bcf0870d246fc073220c021ba84d4cc"
   integrity sha512-zXJJRBwMpWl2Q2Aj9rksMe1ncz6aphOPqYnG3rTkCFALZiM22xQCqpQqBloDcQ6g4RdGTy++lRnsDX7MWpK1qw==
 
-expo-linking@~58.0.17:
+expo-linking@~58.0.13, expo-linking@~58.0.17:
   version "58.0.17"
   resolved "https://registry.yarnpkg.com/expo-linking/-/expo-linking-58.0.17.tgz#6aaf509e969002288e7be1746a05bce3d28f0a44"
   integrity sha512-NFOt1L+FdW1uwjnwvvW+1oZ8j0W1IpYydKKuqny7tCiDVmHLxDYiYgXbyuHNAMLdQYjCBknq4910DmTM1x/XGw==
@@ -4562,6 +4562,15 @@ expo-server@^58.1.1:
   version "58.1.1"
   resolved "https://registry.yarnpkg.com/expo-server/-/expo-server-58.1.1.tgz#3a61352d254ebb5b01d40f1adbce025cc75b24b4"
   integrity sha512-8ide8YcjOorxVBgTDokQwtq0u3etk/a01pixnosN3SdNVNerDsx3EwoQM47WYUSEn7KEQFh8r85auyvYRkbyQQ==
+
+expo-share-intent@^9.0.0:
+  version "9.0.0"
+  resolved "https://registry.yarnpkg.com/expo-share-intent/-/expo-share-intent-9.0.0.tgz#8122736de71e0851b684b1576e96d9ffef3961c1"
+  integrity sha512-yMU3g1qYJs2ItwmqqMIJcIejZ1UI1OgbX5Bh4PNnAuiIZ0U4ZJQkbqkNYk+q2q8Kl/patjTijmUFFAwZqm31lg==
+  dependencies:
+    "@expo/config-plugins" "~58.0.9"
+    expo-constants "~58.0.12"
+    expo-linking "~58.0.13"
 
 expo-sharing@~58.0.24:
   version "58.0.24"

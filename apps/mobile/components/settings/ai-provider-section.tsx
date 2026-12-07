@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
-import { ChoiceChips } from "../ui/choice-chips";
+import { Select } from "../ui/select";
 import { TextField } from "../ui/text-field";
 
 /** The provider, model and key used to make quizzes from saved pages. */
@@ -12,12 +12,17 @@ export const AiProviderSection = () => {
   const { llm, llmSettings, saveLlm, clearLlmKey } = useMagpie();
   const [provider, setProvider] = useState<ProviderId>(llmSettings.provider);
   const [model, setModel] = useState(llmSettings.model);
+  const [baseUrl, setBaseUrl] = useState(llmSettings.baseUrl ?? "");
   const [apiKey, setApiKey] = useState("");
+  const [isReplacing, setIsReplacing] = useState(false);
 
   const changeProvider = (next: ProviderId) => {
     setProvider(next);
     setModel(defaultModel(next));
   };
+
+  // A saved key is never shown or edited; it can only be replaced or removed.
+  const showKeyField = !llm || isReplacing;
 
   return (
     <Card className="gap-4">
@@ -30,12 +35,23 @@ export const AiProviderSection = () => {
           and is sent only to the provider you pick.
         </Text>
       </View>
-      <ChoiceChips
-        label="provider"
+      <Select
+        label="Provider"
         value={provider}
         onChange={changeProvider}
         options={providers.map((p) => ({ value: p.id, label: p.label }))}
       />
+      {provider === "custom" ? (
+        <TextField
+          label="Base URL"
+          placeholder="https://api.example.com/v1"
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+          value={baseUrl}
+          onChangeText={setBaseUrl}
+        />
+      ) : null}
       <TextField
         label="Model"
         autoCapitalize="none"
@@ -43,29 +59,52 @@ export const AiProviderSection = () => {
         value={model}
         onChangeText={setModel}
       />
-      <TextField
-        label={llm ? "API key (saved, enter a new one to replace)" : "API key"}
-        autoCapitalize="none"
-        autoCorrect={false}
-        secureTextEntry
-        value={apiKey}
-        onChangeText={setApiKey}
-      />
+      {showKeyField ? (
+        <TextField
+          label="API key"
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
+          value={apiKey}
+          onChangeText={setApiKey}
+        />
+      ) : (
+        <View className="gap-1.5">
+          <Text className="text-sm font-medium text-neutral-700 dark:text-neutral-200">
+            API key
+          </Text>
+          <Text className="text-base text-neutral-500 dark:text-neutral-400">
+            Saved ••••••••
+          </Text>
+        </View>
+      )}
       <View className="flex-row gap-2">
         <Button
           title="Save"
           className="flex-1"
           onPress={() => {
-            saveLlm(provider, model, apiKey);
+            saveLlm({ provider, model, baseUrl, apiKey });
             setApiKey("");
+            setIsReplacing(false);
           }}
         />
+        {llm && !isReplacing ? (
+          <Button
+            title="Replace key"
+            variant="outline"
+            className="flex-1"
+            onPress={() => setIsReplacing(true)}
+          />
+        ) : null}
         {llm ? (
           <Button
             title="Remove key"
             variant="outline"
             className="flex-1"
-            onPress={clearLlmKey}
+            onPress={() => {
+              clearLlmKey();
+              setIsReplacing(false);
+            }}
           />
         ) : null}
       </View>

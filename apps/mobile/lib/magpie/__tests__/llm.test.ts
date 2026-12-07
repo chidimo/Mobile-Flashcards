@@ -26,6 +26,21 @@ describe("buildRequest", () => {
   });
 });
 
+describe("OpenAI-compatible providers", () => {
+  it("sends Groq and custom hosts to their own chat endpoint", () => {
+    expect(buildRequest(cfg("groq"), "s", "u").url).toBe(
+      "https://api.groq.com/openai/v1/chat/completions",
+    );
+    const custom = buildRequest(
+      { ...cfg("custom"), baseUrl: "https://llm.example.com/v1/" },
+      "s",
+      "u",
+    );
+    expect(custom.url).toBe("https://llm.example.com/v1/chat/completions");
+    expect((custom.init.headers as any).Authorization).toBe("Bearer KEY");
+  });
+});
+
 describe("readAnswer", () => {
   it("reads each provider's shape", () => {
     expect(

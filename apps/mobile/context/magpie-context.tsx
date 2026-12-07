@@ -1,4 +1,5 @@
 import { llmSettingsKey, magpieStoreKey } from "@/constants";
+import { mergeSaved } from "@/lib/magpie/backup";
 import {
   addGroup,
   addItem,
@@ -26,7 +27,11 @@ import {
 
 const API_KEY = "llmApiKey";
 
-type LlmSettings = { provider: ProviderId; model: string };
+type LlmSettings = {
+  provider: ProviderId;
+  model: string;
+  baseUrl?: string;
+};
 
 type MagpieContext = {
   store: MagpieStore;
@@ -39,10 +44,15 @@ type MagpieContext = {
   /** Adds a group and returns its id (null when the name is empty or taken). */
   createGroup: (name: string) => string | null;
   removeGroup: (groupId: string) => void;
+  /** Adds backed-up items and groups, leaving what is already here as it is. */
+  importSaved: (incoming: MagpieStore) => {
+    addedItems: number;
+    addedGroups: number;
+  };
   /** The provider, model and key for quiz making, or null until all are set. */
   llm: LlmConfig | null;
   llmSettings: LlmSettings;
-  saveLlm: (provider: ProviderId, model: string, apiKey: string) => void;
+  saveLlm: (settings: LlmSettings & { apiKey: string }) => void;
   clearLlmKey: () => void;
 };
 
@@ -65,8 +75,10 @@ export function MagpieProvider({ children }: Readonly<PropsWithChildren>) {
     void (async () => {
       const saved = await readFromStorage<MagpieStore>(magpieStoreKey);
       if (saved) {
-        storeRef.current = saved;
-        setStore(saved);
+        // Defaults first, so a store saved before a key existed still has it.
+        const loaded = { ...emptyStore, ...saved };
+        storeRef.current = loaded;
+        setStore(loaded);
       }
       const settings = await readFromStorage<LlmSettings>(llmSettingsKey);
       if (settings) setLlmSettings(settings);
@@ -114,16 +126,29 @@ export function MagpieProvider({ children }: Readonly<PropsWithChildren>) {
         return id;
       },
       removeGroup: (groupId) => commit(deleteGroup(storeRef.current, groupId)),
-      llm: apiKey ? { ...llmSettings, apiKey } : null,
+      importSaved(incoming) {
+        const { next, addedItems, addedGroups } = mergeSaved(
+          storeRef.current,
+          incoming,
+        );
+        if (addedItems > 0 || addedGroups > 0) commit(next);
+        return { addedItems, addedGroups };
+      },
+      llm:
+        apiKey && (llmSettings.provider !== "custom" || llmSettings.baseUrl)
+          ? { ...llmSettings, apiKey }
+          : null,
       llmSettings,
-      saveLlm(provider, model, key) {
-        const settings = {
+      saveLlm({ provider, model, baseUrl, apiKey: key }) {
+        const settings: LlmSettings = {
           provider,
           model: model.trim() || defaultModel(provider),
+          baseUrl: provider === "custom" ? baseUrl?.trim() : undefined,
         };
         setLlmSettings(settings);
         void setItemToStorage(settings, llmSettingsKey);
         const trimmed = key.trim();
+        // A new key replaces the old one; there is no editing in place.
         if (trimmed) {
           setApiKey(trimmed);
           void SecureStore.setItemAsync(API_KEY, trimmed);

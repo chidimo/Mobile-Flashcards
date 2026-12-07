@@ -20,8 +20,11 @@ describe("AiProviderSection", () => {
     });
 
     await act(async () => {
+      tree.root.findByProps({ accessibilityLabel: "Provider" }).props.onPress();
+    });
+    await act(async () => {
       tree.root
-        .findByProps({ accessibilityLabel: "Anthropic provider" })
+        .findByProps({ accessibilityLabel: "Anthropic option" })
         .props.onPress();
     });
     await act(async () => {
@@ -33,10 +36,11 @@ describe("AiProviderSection", () => {
       tree.root.findByProps({ accessibilityLabel: "Save" }).props.onPress();
     });
 
-    expect(mockSaveLlm).toHaveBeenCalledWith(
-      "anthropic",
-      "claude-haiku-5-5",
-      "sk-test",
-    );
+    expect(mockSaveLlm).toHaveBeenCalledWith({
+      provider: "anthropic",
+      model: "claude-haiku-5-5",
+      baseUrl: "",
+      apiKey: "sk-test",
+    });
   });
 });
