@@ -1,3 +1,7 @@
+jest.mock("expo-crypto", () => ({
+  randomUUID: () => "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+}));
+
 import { askModel, buildRequest, LlmConfig, readAnswer } from "../llm";
 import { makeDeckFromPage } from "../quiz";
 
