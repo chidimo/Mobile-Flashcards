@@ -24,8 +24,6 @@ const byId = <T extends HTMLElement>(id: string) => {
 const setup = byId("setup");
 const quiz = byId("quiz");
 const resultBox = byId("result");
-const textarea = byId<HTMLTextAreaElement>("deck-json");
-const startBtn = byId<HTMLButtonElement>("start");
 const setupStatus = byId("setup-status");
 const titleEl = byId("quiz-title");
 const progress = byId("quiz-progress");
@@ -50,22 +48,6 @@ const show = (section: "setup" | "quiz" | "result") => {
   setup.hidden = section !== "setup";
   quiz.hidden = section !== "quiz";
   resultBox.hidden = section !== "result";
-};
-
-/** Text only (textContent), so nothing in a deck can run as markup. */
-const readText = () => {
-  setupStatus.replaceChildren();
-  deck = null;
-  if (textarea.value.trim()) {
-    const parsed = parseDeck(textarea.value);
-    if (parsed.ok) {
-      deck = parsed.deck;
-    } else {
-      setupStatus.className = "status status-error";
-      setupStatus.textContent = parsed.errors.join(" ");
-    }
-  }
-  startBtn.disabled = deck === null;
 };
 
 const render = () => {
@@ -139,8 +121,6 @@ driveBtn.addEventListener("click", async () => {
   }
 });
 
-textarea.addEventListener("input", readText);
-startBtn.addEventListener("click", begin);
 revealBtn.addEventListener("click", () => {
   if (state) state = revealAnswer(state);
   render();
@@ -164,8 +144,12 @@ restartBtn.addEventListener("click", () => {
 
 const linked = readDeckFromHash(location.hash);
 if (linked) {
-  textarea.value = linked;
   history.replaceState(null, "", location.pathname);
+  const parsed = parseDeck(linked);
+  if (parsed.ok) {
+    deck = parsed.deck;
+    begin();
+  } else {
+    say(parsed.errors.join(" "), "error");
+  }
 }
-readText();
-if (linked && deck) begin();

@@ -4,28 +4,17 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout
   title="Take a Mobile Flashcards quiz in your browser"
-  description="Paste a deck and quiz yourself in the browser. Nothing is uploaded or stored.">
+  description="Quiz yourself in the browser on a deck from the deck maker or your Google Drive. Nothing is uploaded or stored.">
   <h1>Take a quiz</h1>
   <p class="lead">
-    Paste a deck, or open a link from the <a href="/make">deck maker</a>, and
-    go through the cards one at a time. It all runs in your browser. Nothing is
-    uploaded or saved.
+    Open a deck from the <a href="/make">deck maker</a> or load one from your
+    Google Drive, and go through the cards one at a time. It all runs in your
+    browser. Nothing is uploaded or saved.
   </p>
 
   <section id="setup" class="step">
-    <label for="deck-json">The deck (JSON)</label>
-    <textarea
-      id="deck-json"
-      class="deck-json"
-      rows="8"
-      spellcheck="false"
-      placeholder={'{"title": "…", "passMark": 70, "questions": [ … ]}'}
-    ></textarea>
     <div class="actions">
-      <button type="button" class="button" id="start" disabled>
-        Start quiz
-      </button>
-      <button type="button" class="button button-line" id="drive-load">
+      <button type="button" class="button" id="drive-load">
         Load from Google Drive
       </button>
     </div>

@@ -169,3 +169,7 @@ test("the quiz page can load decks from Google Drive", () => {
   assert.match(page("quiz.html"), /id="drive-load"/);
   assert.match(page("quiz.html"), /Load from Google Drive/);
 });
+
+test("the quiz page has no deck input: decks come from the maker or Drive", () => {
+  assert.doesNotMatch(page("quiz.html"), /<textarea/);
+});
