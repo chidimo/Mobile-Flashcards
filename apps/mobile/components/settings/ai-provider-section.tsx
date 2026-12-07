@@ -7,9 +7,11 @@ import { Card } from "../ui/card";
 import { Select } from "../ui/select";
 import { TextField } from "../ui/text-field";
 
+const defaultProvider: ProviderId = "openai";
+
 /** The provider, model and key used to make quizzes from saved pages. */
 export const AiProviderSection = () => {
-  const { llm, llmSettings, saveLlm, clearLlmKey } = useMagpie();
+  const { llm, llmSettings, saveLlm, clearLlm } = useMagpie();
   const [provider, setProvider] = useState<ProviderId>(llmSettings.provider);
   const [model, setModel] = useState(llmSettings.model);
   const [baseUrl, setBaseUrl] = useState(llmSettings.baseUrl ?? "");
@@ -22,6 +24,7 @@ export const AiProviderSection = () => {
   };
 
   // A saved key is never shown or edited; it can only be replaced or removed.
+  const isConfigured = llm !== null || llmSettings.provider !== defaultProvider;
   const showKeyField = !llm || isReplacing;
 
   return (
@@ -96,13 +99,17 @@ export const AiProviderSection = () => {
             onPress={() => setIsReplacing(true)}
           />
         ) : null}
-        {llm ? (
+        {isConfigured ? (
           <Button
-            title="Remove key"
+            title="Clear"
             variant="outline"
             className="flex-1"
             onPress={() => {
-              clearLlmKey();
+              clearLlm();
+              setProvider(defaultProvider);
+              setModel(defaultModel(defaultProvider));
+              setBaseUrl("");
+              setApiKey("");
               setIsReplacing(false);
             }}
           />

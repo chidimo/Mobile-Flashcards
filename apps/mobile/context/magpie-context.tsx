@@ -53,7 +53,8 @@ type MagpieContext = {
   llm: LlmConfig | null;
   llmSettings: LlmSettings;
   saveLlm: (settings: LlmSettings & { apiKey: string }) => void;
-  clearLlmKey: () => void;
+  /** Forgets the provider, model, URL and key. */
+  clearLlm: () => void;
 };
 
 const Ctx = createContext<MagpieContext | null>(null);
@@ -154,7 +155,9 @@ export function MagpieProvider({ children }: Readonly<PropsWithChildren>) {
           void SecureStore.setItemAsync(API_KEY, trimmed);
         }
       },
-      clearLlmKey() {
+      clearLlm() {
+        setLlmSettings(defaultSettings);
+        void setItemToStorage(defaultSettings, llmSettingsKey);
         setApiKey("");
         void SecureStore.deleteItemAsync(API_KEY);
       },

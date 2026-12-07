@@ -8,7 +8,7 @@ jest.mock("@/context/magpie-context", () => ({
     llm: null,
     llmSettings: { provider: "openai", model: "gpt-4o-mini" },
     saveLlm: mockSaveLlm,
-    clearLlmKey: jest.fn(),
+    clearLlm: jest.fn(),
   }),
 }));
 
