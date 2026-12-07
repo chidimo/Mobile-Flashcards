@@ -43,6 +43,10 @@ export const DeckList = () => {
             <PageTitle
               title="Your decks"
               subtitle={`${decks.length} ${decks.length === 1 ? "deck" : "decks"}`}
+              action={{
+                label: "New quiz",
+                onPress: () => router.push("/add-deck"),
+              }}
             />
             {decks.length > 1 ? (
               <Text className="pt-2 text-sm text-neutral-500 dark:text-neutral-400">

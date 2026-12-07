@@ -8,7 +8,6 @@ import { useMakeQuiz } from "@/hooks/use-make-quiz";
 import { filterItems, itemTitle, tagCounts } from "@/lib/magpie/items";
 import { SavedItem } from "@/lib/magpie/types";
 import { cn } from "@/utils/cn";
-import Feather from "@react-native-vector-icons/feather";
 import { Href, useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -146,22 +145,11 @@ export const InboxScreen = () => {
 
   return (
     <Screen>
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1">
-          <PageTitle
-            title="Library"
-            subtitle="Links and notes to come back to"
-          />
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Add to Library"
-          onPress={() => setIsAdding(true)}
-          className="h-11 w-11 items-center justify-center rounded-full bg-primary-600 active:opacity-70"
-        >
-          <Feather name="plus" size={22} color="#ffffff" />
-        </Pressable>
-      </View>
+      <PageTitle
+        title="Library"
+        subtitle="Links and notes to come back to"
+        action={{ label: "Add to Library", onPress: () => setIsAdding(true) }}
+      />
 
       {store.groups.length > 0 || tags.length > 0 ? (
         <ScrollView
