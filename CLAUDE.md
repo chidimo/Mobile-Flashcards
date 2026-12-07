@@ -16,6 +16,10 @@
 
 - Before any production build, bump `version` in `apps/mobile/app.json` (e.g. `1.3.0` to `1.4.0`) and ship the bump with the release. Never build production from an unbumped version. EAS auto-increments the Android version code, but not the version name.
 
+## Local APK builds
+
+- After any local APK build (`eas build --local`, run as `npx -y eas-cli build --local --profile preview --platform android --output <tmp>.apk` from `apps/mobile`), always move the APK to `~/My Drive/APK files/` without asking. Name it `mobile-flashcards-preview-android-<app.json version>-<short git sha>-<YYYY-MM-DD>.apk` and report the path. Commit first: the build uses committed files only.
+
 ## Git branching workflow
 
 - `master` is the deploy branch — always production-ready.
